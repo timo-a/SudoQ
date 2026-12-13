@@ -132,7 +132,7 @@ class SolverSudoku : Iterable<Cell>, IntermediateSudoku, ReadableCells {
                 for (p in positions)
                     if (sudoku.getCell(p).isNotSolved) {
                         for (i in sudokuType.symbolIterator)
-                            if (sudoku.getCell(p).isNoteSet(i) != currentCandidates[p][i])
+                            if (sudoku.getCell(p).isNoteSet(i + 1) != currentCandidates[p][i])
                                 currentCandidates[p].flip(i)
                     }
         }

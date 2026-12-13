@@ -20,7 +20,7 @@ class NoteActionFactory : ActionFactory {
     override fun createAction(value: Int, cell: Cell): Action {
 
         //choose the action that inverts the current state
-        val actionType = when(cell.isNoteSet(value)) {
+        val actionType = when(cell.isNoteSet(value + 1)) {
             true -> NoteAction.Action.REMOVE
             false -> NoteAction.Action.SET
         }

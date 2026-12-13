@@ -40,8 +40,8 @@ internal class SolverSudokuTests {
         //GIVEN
         val s = Sudoku(TypeBuilder.get99(), Complexity.easy)
         val p = Position[5, 7]
-        s.getCell(p).toggleNote(2)
-        s.getCell(p).toggleNote(3)
+        s.getCell(p).setNote(3)
+        s.getCell(p).setNote(4)
         val sudoku = SolverSudoku(s, SolverSudoku.Initialization.USE_EXISTING)
 
         //WHEN
@@ -59,11 +59,11 @@ internal class SolverSudokuTests {
         //GIVEN
         val s = Sudoku(TypeBuilder.get99(), Complexity.easy)
         val p1 = Position[5, 7]
-        s.getCell(p1).toggleNote(2)
-        s.getCell(p1).toggleNote(3)
+        s.getCell(p1).setNote(3)
+        s.getCell(p1).setNote(4)
         val p2 = Position[8, 4]
-        s.getCell(p2).toggleNote(4)
-        s.getCell(p2).toggleNote(5)
+        s.getCell(p2).setNote(5)
+        s.getCell(p2).setNote(6)
         val sudoku = SolverSudoku(s, SolverSudoku.Initialization.USE_EXISTING)
 
         //WHEN

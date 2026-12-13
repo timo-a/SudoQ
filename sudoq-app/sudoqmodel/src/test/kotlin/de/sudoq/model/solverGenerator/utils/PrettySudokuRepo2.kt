@@ -82,12 +82,16 @@ open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku>
                     .map { parseValue(it.toString()) }
                     .single()
                 Cell(true, solution, id,9)
-                    .also { it.toggleNote(solution) }
+//                    .also {
+//                        if (it.isNoteSet(solution))
+//                            it.unsetNote(solution)
+//                        else
+//                            it.setNote(solution)
+//                    }
                     .also {
-                        s.forEach { c ->
-                        if (c in "¹²³⁴⁵⁶⁷⁸⁹")
-                            it.toggleNote(c.superscriptToInt())
-                    }
+                        s
+                            .filter { c -> c in "¹²³⁴⁵⁶⁷⁸⁹" }
+                            .forEach { c -> it.setNote(c.superscriptToInt() + 1) }
                 }
             }
             else -> throw IllegalArgumentException("Invalid value for cell: $s")

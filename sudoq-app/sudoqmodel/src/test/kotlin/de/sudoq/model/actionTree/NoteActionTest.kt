@@ -13,18 +13,18 @@ class NoteActionTest {
     inner class Execute {
         @Test
         fun `should set value`() {
-            Assertions.assertFalse(cell.isNoteSet(5))
+            Assertions.assertFalse(cell.isNoteSet(6))
             noteAction.execute()
-            Assertions.assertTrue(cell.isNoteSet(5))
+            Assertions.assertTrue(cell.isNoteSet(6))
         }
 
         @Test
         fun `should not change note if called again`() {
-            Assertions.assertFalse(cell.isNoteSet(5))
+            Assertions.assertFalse(cell.isNoteSet(6))
             noteAction.execute()
-            Assertions.assertTrue(cell.isNoteSet(5))
+            Assertions.assertTrue(cell.isNoteSet(6))
             noteAction.execute()
-            Assertions.assertTrue(cell.isNoteSet(5))
+            Assertions.assertTrue(cell.isNoteSet(6))
         }
     }
 
@@ -32,17 +32,17 @@ class NoteActionTest {
     inner class Undo {
         @Test
         fun `should unset value`() {
-            Assertions.assertFalse(cell.isNoteSet(5))
+            Assertions.assertFalse(cell.isNoteSet(6))
             noteAction.execute()
             noteAction.undo()
-            Assertions.assertFalse(cell.isNoteSet(5))
+            Assertions.assertFalse(cell.isNoteSet(6))
         }
 
         @Test
         fun `should not change anything if called on unset note`() {
-            Assertions.assertFalse(cell.isNoteSet(5))
+            Assertions.assertFalse(cell.isNoteSet(6))
             noteAction.undo()
-            Assertions.assertFalse(cell.isNoteSet(5))
+            Assertions.assertFalse(cell.isNoteSet(6))
         }
     }
 //todo test inverse

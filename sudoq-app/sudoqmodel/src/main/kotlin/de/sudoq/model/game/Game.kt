@@ -173,7 +173,7 @@ class Game private constructor(val id: Int, val sudoku: Sudoku,
 
         //transforming this to stream never works, probably because of side effects in addAndExecute
         relevantCells.forEach { cell ->
-            if (cell.isNoteSet(value)) {
+            if (cell.isNoteSet(value + 1)) {
                 addAndExecute(NoteActionFactory().createAction(value, cell))
             }
         }

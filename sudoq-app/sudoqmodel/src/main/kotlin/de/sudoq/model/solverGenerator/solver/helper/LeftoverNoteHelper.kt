@@ -53,7 +53,7 @@ open class LeftoverNoteHelper(sudoku: SolverSudoku, complexity: Int) :
 
     private fun deleteNote(c: Constraint, note: Int) {
         for (p in c)
-            if (sudoku.getCell(p).isNotSolved && sudoku.getCell(p).isNoteSet(note))
+            if (sudoku.getCell(p).isNotSolved && sudoku.getCell(p).isNoteSet(note+1))
                 sudoku.getCurrentCandidates(p).clear(note)
     }
 

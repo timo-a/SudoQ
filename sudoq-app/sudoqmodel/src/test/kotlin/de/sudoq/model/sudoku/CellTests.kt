@@ -1,7 +1,20 @@
 package de.sudoq.model.sudoku
 
-import org.amshove.kluent.*
-import org.junit.jupiter.api.*
+import org.amshove.kluent.invoking
+import org.amshove.kluent.`should be`
+import org.amshove.kluent.`should be equal to`
+import org.amshove.kluent.`should be false`
+import org.amshove.kluent.`should be true`
+import org.amshove.kluent.`should not be`
+import org.amshove.kluent.`should not be equal to`
+import org.amshove.kluent.`should throw`
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Order
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
+import org.junit.jupiter.api.TestMethodOrder
+import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
@@ -60,19 +73,25 @@ class CellTests {
     inner class ToggleNote {
         var f = Cell(-1, 1)
 
+        @Test
+        fun `should throw`() {
+            assertThrows<IllegalArgumentException> { f.setNote(0) }
+            f.isNoteSet(0).`should be false`()
+        }
+
         @Order(1)
         @ParameterizedTest
-        @ValueSource(ints = [0,1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19])
+        @ValueSource(ints = [1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20])
         fun `should toggle`(i: Int) {
-            f.toggleNote(i)
+            f.setNote(i)
             f.isNoteSet(i).`should be true`()
         }
 
         @Order(2)
         @ParameterizedTest
-        @ValueSource(ints = [0,1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19])
+        @ValueSource(ints = [1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,19,20])
         fun `should untoggle`(i: Int) {
-            f.toggleNote(i)
+            f.unsetNote(i)
             f.isNoteSet(i). `should be false`()
         }
     }
@@ -138,10 +157,10 @@ class CellTests {
 
         f `should be equal to` g
 
-        g.toggleNote(2)
+        g.setNote(3)
         f `should not be equal to` g
 
-        g.toggleNote(2)//revert
+        g.unsetNote(3)//revert
         f `should be equal to` g
 
         g.currentValue = 4

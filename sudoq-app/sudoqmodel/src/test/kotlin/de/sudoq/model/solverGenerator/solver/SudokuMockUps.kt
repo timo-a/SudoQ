@@ -109,11 +109,13 @@ object SudokuMockUps {
             val f = sudoku.getCell(pos)
             SudokuMockUps.clearCandidates(f, sudoku)
 
-            if ("0123456789".contains(currentEntry)) f.currentValue = currentEntry.toInt() - 1
-            else if (currentEntry == ".") ;
-            else for (c in currentEntry.toCharArray()) f.toggleNote(
-                Character.getNumericValue(c) - 1
-            )
+            if ("0123456789".contains(currentEntry))
+                f.currentValue = currentEntry.toInt() - 1
+            else if (currentEntry == ".")
+                ;
+            else
+                for (c in currentEntry.toCharArray())
+                    f.setNote(Character.getNumericValue(c))
         }
         return sudoku
     }
@@ -136,7 +138,7 @@ object SudokuMockUps {
                     }
                 }
 
-                else -> for (c in gu.toCharArray()) f.toggleNote(Character.getNumericValue(c) - 1)
+                else -> gu.toCharArray().forEach { f.setNote(Character.getNumericValue(it)) }
             }
         }
         return sudoku
@@ -155,18 +157,22 @@ object SudokuMockUps {
             else if (gu.get(0) in '0'..'9')
                 f.currentValue = gu.toInt() - 1
             else
-                for (c in gu.toCharArray()) f.toggleNote(Character.getNumericValue(c) - 1)
+                gu.toCharArray().forEach { f.setNote(Character.getNumericValue(it)) }
         }
 
         return sudoku
     }
 
     private fun clearCandidates(f: Cell, sudoku: Sudoku) {
-        for (i in sudoku.sudokuType.symbolIterator) if (f.isNoteSet(i)) f.toggleNote(i)
+        sudoku.sudokuType.symbolIterator.map { it + 1 }
+            .filter { f.isNoteSet(it) }
+            .forEach { f.unsetNote(it) }
     }
 
     private fun setCandidates(f: Cell, sudoku: Sudoku) {
-        for (i in sudoku.sudokuType.symbolIterator) if (!f.isNoteSet(i)) f.toggleNote(i)
+        sudoku.sudokuType.symbolIterator.map { it + 1 }
+            .filter { !f.isNoteSet(it) }
+            .forEach { f.setNote(it) }
     }
 
 

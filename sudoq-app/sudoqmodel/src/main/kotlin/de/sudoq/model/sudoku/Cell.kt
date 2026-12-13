@@ -8,7 +8,7 @@
 package de.sudoq.model.sudoku
 
 import de.sudoq.model.ObservableModelImpl
-import java.util.*
+import java.util.BitSet
 
 /**
  * A Cell describes an atomic unit in a sudoku board. It holds information about the current value,
@@ -132,27 +132,51 @@ class Cell(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
         get() = isNotSolved && noticeFlags.isEmpty
 
     /**
+     * Sets the value of the cell to the passed value.
+     *
+     * @param value starting at 1
+     */
+    fun setValue(value: Int) { //todo deprecate existing
+        require(isEditable)
+        require(value in 1..numberOfValues)
+        currentValue = value - 1
+    }
+
+    /**
      * Returns whether the passed note is set.
      *
-     * @param value
-     * note value
+     * @param value note value starting at 1
      * @return true if the note is set, false otherwise
      */
-    fun isNoteSet(value: Int): Boolean {
+    fun isNoteSet(note: Int): Boolean {
+        val value = note - 1
         return value >= 0 && noticeFlags[value]
     }
 
     /**
-     * toggles the specified symbol as note. If the parameter is below 0, nothing happens.
+     * Set a note
      *
-     * @param value
-     * the note to toggle
+     * @param note the note to set. Starting at 1
      */
-    fun toggleNote(value: Int) {
-        if (value >= 0) {
-            noticeFlags.flip(value)
-            notifyListeners(this)
-        }
+    fun setNote(note: Int) {
+        require(!isNoteSet(note))
+        val value = note - 1
+        require(value >= 0)
+        noticeFlags.flip(value)
+        notifyListeners(this)
+    }
+
+    /**
+     * Unset a note
+     *
+     * @param note the note to unset. Starting at 1
+     */
+    fun unsetNote(note: Int) {
+        require(isNoteSet(note))
+        val value = note - 1
+        require(value >= 0)
+        noticeFlags.flip(value)
+        notifyListeners(this)
     }
 
     /**

@@ -240,17 +240,17 @@ internal class GameTests {
         game.addAndExecute(NoteActionFactory().createAction(2, game.sudoku.getCell(Position[0, 1])))
         game.addAndExecute(NoteActionFactory().createAction(3, game.sudoku.getCell(Position[0, 1])))
 
-        game.sudoku.getCell(Position[0, 1]).isNoteSet(2) `should be` true
-        game.sudoku.getCell(Position[1, 0]).isNoteSet(2) `should be` true
         game.sudoku.getCell(Position[0, 1]).isNoteSet(3) `should be` true
         game.sudoku.getCell(Position[1, 0]).isNoteSet(3) `should be` true
+        game.sudoku.getCell(Position[0, 1]).isNoteSet(4) `should be` true
+        game.sudoku.getCell(Position[1, 0]).isNoteSet(4) `should be` true
 
         game.addAndExecute(SolveActionFactory().createAction(2, game.sudoku.getCell(Position[0, 0])))
 
-        game.sudoku.getCell(Position[0, 1]).isNoteSet(3) `should be` true
-        game.sudoku.getCell(Position[1, 0]).isNoteSet(3) `should be` true
-        game.sudoku.getCell(Position[0, 1]).isNoteSet(2) `should be` false
-        game.sudoku.getCell(Position[1, 0]).isNoteSet(2) `should be` false
+        game.sudoku.getCell(Position[0, 1]).isNoteSet(4) `should be` true
+        game.sudoku.getCell(Position[1, 0]).isNoteSet(4) `should be` true
+        game.sudoku.getCell(Position[0, 1]).isNoteSet(3) `should be` false
+        game.sudoku.getCell(Position[1, 0]).isNoteSet(3) `should be` false
     }
 
     @ParameterizedTest
@@ -360,7 +360,7 @@ internal class GameTests {
 
         for (pos in game.sudoku.sudokuType.validPositions) {
             game.addAndExecute(NoteActionFactory().createAction(1, game.sudoku.getCell(pos)))
-            game.sudoku.getCell(pos).isNoteSet(1) `should be` true
+            game.sudoku.getCell(pos).isNoteSet(2) `should be` true
         }
 
         game.solveCell() `should be` true
@@ -385,8 +385,8 @@ internal class GameTests {
         done `should be` true
 
         for (i in 0..8) {
-            game.sudoku.getCell(Position[x, i]).isNoteSet(1) `should be` false
-            game.sudoku.getCell(Position[i, y]).isNoteSet(1) `should be` false
+            game.sudoku.getCell(Position[x, i]).isNoteSet(2) `should be` false
+            game.sudoku.getCell(Position[i, y]).isNoteSet(2) `should be` false
         }
         for (i in 0..2) {
             for (j in 0..2) {
@@ -395,7 +395,7 @@ internal class GameTests {
                         (x - (x % 3) + i),
                         (y - (y % 3) + j)
                     ]
-                ).isNoteSet(1) `should be` false
+                ).isNoteSet(2) `should be` false
             }
         }
 
@@ -404,8 +404,8 @@ internal class GameTests {
         game.solveCell(game.sudoku.getCell(Position[x, y]))
 
         for (i in 0..8) {
-            game.sudoku.getCell(Position[x, i]).isNoteSet(1) `should be` false
-            game.sudoku.getCell(Position[i, y]).isNoteSet(1) `should be` false
+            game.sudoku.getCell(Position[x, i]).isNoteSet(2) `should be` false
+            game.sudoku.getCell(Position[i, y]).isNoteSet(2) `should be` false
         }
         for (i in 0..2) {
             for (j in 0..2) {
@@ -414,7 +414,7 @@ internal class GameTests {
                         (x - (x % 3) + i),
                         (y - (y % 3) + j)
                     ]
-                ).isNoteSet(1) `should be` false
+                ).isNoteSet(2) `should be` false
             }
         }
     }

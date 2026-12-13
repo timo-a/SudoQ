@@ -214,7 +214,7 @@ class HighlightedConstraintView(
         notePaint.textAlign = Paint.Align.CENTER
         notePaint.color = Color.BLACK
         for (i in 0 until Symbol.getInstance().getNumberOfSymbols()) {
-            if (cell.isNoteSet(i)) {
+            if (cell.isNoteSet(i + 1)) {
                 val note = Symbol.getInstance().getMapping(i)
                 canvas.drawText(
                     note + "",

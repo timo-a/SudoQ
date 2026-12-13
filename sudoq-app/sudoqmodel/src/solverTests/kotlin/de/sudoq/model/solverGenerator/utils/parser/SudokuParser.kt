@@ -32,11 +32,11 @@ open class SudokuParser {
             in ("0".."9") -> c.currentValue = parseValue(s)
             //dot -> e
             "." -> range(0, c.numberOfValues).forEach {
-                c.toggleNote(it)
+                c.setNote(it+1)//unclear why we set every note to true here, this is only relevant for a solver
             }
             else -> s.forEach {
                 if (it in "¹²³⁴⁵⁶⁷⁸⁹")
-                    c.toggleNote(it.superscriptToInt())
+                    c.setNote(it.superscriptToInt() + 1)
                 else
                     throw ParseException("Cell could not be parsed: >$s<", -1)
             }

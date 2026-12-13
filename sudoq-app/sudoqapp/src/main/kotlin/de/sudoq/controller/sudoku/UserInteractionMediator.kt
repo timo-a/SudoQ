@@ -44,6 +44,11 @@ class UserInteractionMediator(
     gestureStore: GestureStore,
     private val profileManager: ProfileManager
 ) : OnGesturePerformedListener, InputListener, CellInteractionListener, ObservableActionCaster {
+
+    companion object {
+        private const val INVALID: Int = -1
+        private const val RESTRICTED: Int = -2
+    }
     /**
      * Flag für den Notizmodus.
      */
@@ -68,7 +73,7 @@ class UserInteractionMediator(
 
         for (listener in actionListener) {
             if (noteMode) {
-                if (currentField!!.cell.isNoteSet(symbol)) {
+                if (currentField!!.cell.isNoteSet(symbol + 1)) {
                     listener.onNoteDelete(currentField.cell, symbol)
                     restrictCandidates() //because github issue #116 see below
                     //in case we deleted a now impossible,
@@ -179,7 +184,7 @@ class UserInteractionMediator(
         for (i in game.sudoku.sudokuType.symbolIterator) {
             val state: CellViewStates = if (currentField != null && i == currentField.cell.currentValue && !noteMode)
                 CellViewStates.SELECTED_INPUT_BORDER
-            else if (currentField != null && currentField.cell.isNoteSet(i) && noteMode)
+            else if (currentField != null && currentField.cell.isNoteSet(i + 1) && noteMode)
                 CellViewStates.SELECTED_NOTE_BORDER
             else
                 CellViewStates.DEFAULT_BORDER
@@ -246,20 +251,20 @@ class UserInteractionMediator(
             var number: Int = Symbol.getInstance().getAbstract(prediction.name)
             val save = currentCell.currentValue
             if (number >= game.sudoku.sudokuType.numberOfSymbols)
-                number = -1
+                number = INVALID
             else if (game.isAssistanceAvailable(Assistances.restrictCandidates)) {
                 currentCell.setCurrentValue(number, false)
                 if (game.sudoku.sudokuType.any { !it.isSaturated(game.sudoku) }) {
-                    number = -2
+                    number = RESTRICTED
                 }
                 currentCell.setCurrentValue(save, false)
             }
             when(number) {
-                -1 -> Toast.makeText(
+                INVALID -> Toast.makeText(
                     sudokuView.context,
                     sudokuView.context.getString(R.string.toast_invalid_symbol),
                     Toast.LENGTH_SHORT).show()
-                -2 -> Toast.makeText(
+                RESTRICTED -> Toast.makeText(
                     sudokuView.context,
                     sudokuView.context.getString(R.string.toast_restricted_symbol),
                     Toast.LENGTH_SHORT).show()
@@ -274,25 +279,24 @@ class UserInteractionMediator(
     private fun updateNoteFromGesture(listener: ActionListener, prediction: Prediction) {
         val currentCell = sudokuView.currentCellView!!.cell
         var predictedNote: Int = Symbol.getInstance().getAbstract(prediction.name)
-        if (currentCell.isNoteSet(predictedNote)) {
+        if (currentCell.isNoteSet(predictedNote + 1)) {
             listener.onNoteDelete(currentCell, predictedNote)
         } else {
             val save = sudokuView.currentCellView!!.cell.currentValue
             if (predictedNote >= game.sudoku.sudokuType.numberOfSymbols)
-                predictedNote = -1
-            if (predictedNote != -1 && game.isAssistanceAvailable(Assistances.restrictCandidates)) {
+                predictedNote = INVALID
+            else if (game.isAssistanceAvailable(Assistances.restrictCandidates)) {
                 sudokuView.currentCellView!!.cell.setCurrentValue(predictedNote, false)
                 if (game.sudoku.sudokuType.any { !it.isSaturated(game.sudoku) }) {
-                    predictedNote = -2
+                    predictedNote = RESTRICTED
                 }
-                currentCell.toggleNote(predictedNote)
             }
             when(predictedNote) {
-                -1 -> Toast.makeText(
+                INVALID -> Toast.makeText(
                     sudokuView.context,
                     sudokuView.context.getString(R.string.toast_invalid_symbol),
                     Toast.LENGTH_SHORT).show()
-                -2 -> Toast.makeText(
+                RESTRICTED -> Toast.makeText(
                     sudokuView.context,
                     sudokuView.context.getString(R.string.toast_restricted_symbol),
                     Toast.LENGTH_SHORT).show()
@@ -355,7 +359,7 @@ class UserInteractionMediator(
 		 * and would disable a now impossible note that had been set by user.
 		 * Because then, it can't be unset by the user */
         if (noteMode)
-            restrictedSet.addAll(type.symbolIterator.filter(currentCell::isNoteSet))
+            restrictedSet.addAll(type.symbolIterator.filter{ currentCell.isNoteSet(it+1) })
         return restrictedSet
     }
 

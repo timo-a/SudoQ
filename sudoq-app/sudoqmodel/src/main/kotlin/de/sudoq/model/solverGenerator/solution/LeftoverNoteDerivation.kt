@@ -23,7 +23,7 @@ class LeftoverNoteDerivation(val constraint: Constraint, val note: Int) :
         val af = NoteActionFactory()
         for (p in constraint) {
             val f = sudoku.getCell(p)
-            if (f.isNoteSet(note) && f.isNotSolved) actionlist.add(af.createAction(note, f))
+            if (f.isNoteSet(note + 1) && f.isNotSolved) actionlist.add(af.createAction(note, f))
         }
         return actionlist
     }

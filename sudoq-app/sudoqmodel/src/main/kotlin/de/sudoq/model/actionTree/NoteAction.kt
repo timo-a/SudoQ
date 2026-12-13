@@ -23,18 +23,24 @@ class NoteAction(diff: Int, val actionType: Action, cell: Cell) : Action(diff, c
      * {@inheritDoc}
      */
     override fun execute() {
-        if (actionType == Action.SET && !cell.isNoteSet(diff)
-            || actionType == Action.REMOVE && cell.isNoteSet(diff))
-            cell.toggleNote(diff)
+        val note = diff + 1
+        if (actionType == Action.SET && !cell.isNoteSet(note)) {
+            cell.setNote(note)
+        } else if(actionType == Action.REMOVE && cell.isNoteSet(note)) {
+            cell.unsetNote(note)
+        }
     }
 
     /**
      * {@inheritDoc}
      */
     override fun undo() {
-        if (actionType == Action.SET && cell.isNoteSet(diff)
-            || actionType == Action.REMOVE && !cell.isNoteSet(diff))
-            cell.toggleNote(diff)
+        val note = diff + 1
+        if (actionType == Action.SET && cell.isNoteSet(note)) {
+            cell.unsetNote(note)
+        } else if(actionType == Action.REMOVE && !cell.isNoteSet(note)) {
+            cell.setNote(note)
+        }
     }
 
     override fun inverse(a: de.sudoq.model.actionTree.Action): Boolean {
