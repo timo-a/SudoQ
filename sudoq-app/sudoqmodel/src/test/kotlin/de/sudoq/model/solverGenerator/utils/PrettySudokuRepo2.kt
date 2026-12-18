@@ -86,7 +86,7 @@ open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku>
                     .also {
                         s.forEach { c ->
                         if (c in "¹²³⁴⁵⁶⁷⁸⁹")
-                            it.toggleNote(c - '¹')
+                            it.toggleNote(c.superscriptToInt())
                     }
                 }
             }

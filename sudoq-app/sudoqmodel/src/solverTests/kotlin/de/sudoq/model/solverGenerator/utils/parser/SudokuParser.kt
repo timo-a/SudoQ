@@ -1,5 +1,6 @@
 package de.sudoq.model.solverGenerator.utils.parser
 
+import de.sudoq.model.solverGenerator.utils.superscriptToInt
 import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
@@ -35,7 +36,7 @@ open class SudokuParser {
             }
             else -> s.forEach {
                 if (it in "¹²³⁴⁵⁶⁷⁸⁹")
-                    c.toggleNote(it - '¹')
+                    c.toggleNote(it.superscriptToInt())
                 else
                     throw ParseException("Cell could not be parsed: >$s<", -1)
             }
