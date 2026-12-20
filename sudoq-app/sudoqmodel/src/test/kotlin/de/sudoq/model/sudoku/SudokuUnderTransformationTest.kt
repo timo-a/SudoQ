@@ -31,6 +31,6 @@ class SudokuUnderTransformationTest {
         val t = sudoku.asSudokuUnderTransformation()
 
         //then
-        t.`should match all with` { it.value in 0..3 }
+        t.`should match all with` { it.value in 1..4 }
     }
 }

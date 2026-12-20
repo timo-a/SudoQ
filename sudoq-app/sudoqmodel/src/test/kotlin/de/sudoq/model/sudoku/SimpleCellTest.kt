@@ -9,22 +9,22 @@ import org.junit.jupiter.params.provider.ValueSource
 class SimpleCellTest {
 
     @ParameterizedTest
-    @ValueSource(ints = [0, 1, 2, 3, 4, 5, 6])
+    @ValueSource(ints = [1, 2, 3, 4, 5, 6, 7])
     fun `solutions in range should succeed in initialization`(solution: Int) {
         invoking { SimpleCell(true, solution, 0, 7) } `should not throw` (Exception::class)
     }
 
     @ParameterizedTest
-    @ValueSource(ints = [-1, 7, 8, 9, 15])
+    @ValueSource(ints = [-1, 0, 8, 9, 15])
     fun `solutions out of range should fail in initialization`(solution: Int) {
         invoking { SimpleCell(true, solution, 0, 7) } `should throw` (IllegalArgumentException::class)
     }
 
     @ParameterizedTest
-    @ValueSource(ints = [0, 1, 2, 3, 4, 5, 6])
+    @ValueSource(ints = [1, 2, 3, 4, 5, 6, 7])
     fun `solutions in range should succeed in setter`(solution: Int) {
         //given
-        val cell = SimpleCell(true, 0, 0, 7)
+        val cell = SimpleCell(true, 1, 0, 7)
         //when
         val action = { cell.value = solution }
         //then
@@ -32,10 +32,10 @@ class SimpleCellTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = [-1, 7, 8, 9, 15])
+    @ValueSource(ints = [-1, 0, 8, 9, 15])
     fun `solutions out of range should fail in setter`(solution: Int) {
         //given
-        val cell = SimpleCell(true, 0, 0, 7)
+        val cell = SimpleCell(true, 1, 0, 7)
         //when
         val action = { cell.value = solution }
         //then

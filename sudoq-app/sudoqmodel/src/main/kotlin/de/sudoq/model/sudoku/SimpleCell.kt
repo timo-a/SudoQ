@@ -33,13 +33,13 @@ class SimpleCell(
         }
 
     private fun validateValue(value: Int) {
-        require(value in 0 until numberOfValues) {
-            "Value $value must be in range [0, $numberOfValues)"
+        require(value in 1..numberOfValues) {
+            "Value $value must be in range [1, $numberOfValues]"
         }
     }
 
     /** The highest value this cell can take */
-    private val maxValue: Int = numberOfValues - 1
+    private val maxValue: Int = numberOfValues
 
     /**
      * {@inheritDoc}
