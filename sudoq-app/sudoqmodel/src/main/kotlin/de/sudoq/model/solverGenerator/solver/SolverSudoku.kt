@@ -3,7 +3,7 @@ package de.sudoq.model.solverGenerator.solver
 import de.sudoq.model.solverGenerator.Generator
 import de.sudoq.model.solverGenerator.solver.BranchingPool.Branching
 import de.sudoq.model.sudoku.CandidateSet
-import de.sudoq.model.sudoku.Cell
+import de.sudoq.model.sudoku.CellWithOptionalSolution
 import de.sudoq.model.sudoku.Constraint
 import de.sudoq.model.sudoku.IntermediateSudoku
 import de.sudoq.model.sudoku.Position
@@ -11,13 +11,14 @@ import de.sudoq.model.sudoku.PositionMap
 import de.sudoq.model.sudoku.ReadableCells
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
+import de.sudoq.model.sudoku.toCellWithOptionalSolution
 import java.util.BitSet
 import java.util.Stack
 
 /**
  * Eine für den Lösungsalgorithmus optimierte und erweiterte Sudoku Klasse
  */
-class SolverSudoku : Iterable<Cell>, IntermediateSudoku<Cell>, ReadableCells {
+class SolverSudoku : Iterable<CellWithOptionalSolution>, IntermediateSudoku<CellWithOptionalSolution>, ReadableCells {
 
     var complexity: Complexity? //todo is it ever used?
 
@@ -103,7 +104,7 @@ class SolverSudoku : Iterable<Cell>, IntermediateSudoku<Cell>, ReadableCells {
 
         // initialize new SolverSudoku with the fields of the specified one
         for (p in positions)
-            cells[p] = (sudoku.getCell(p).clone() as Cell)
+            cells[p] = sudoku.getCell(p).toCellWithOptionalSolution()
 
         // initialize the constraints lists for each position and the initial
         // candidates for each field
@@ -209,7 +210,7 @@ class SolverSudoku : Iterable<Cell>, IntermediateSudoku<Cell>, ReadableCells {
         val lastBranching = branchings.pop()
         currentCandidates = lastBranching!!.candidates //override current branch B with A
         for (p in lastBranching.solutionsSet)
-            cells[p]!!.setCurrentValue(Cell.EMPTYVAL, false) //remove solutions added in B
+            cells[p]!!.setCurrentValue(CellWithOptionalSolution.EMPTYVAL, false) //remove solutions added in B
         complexityValue -= lastBranching.complexityValue //substract cmplx scores of techniques that are not used after all todo these techniques are still part of the solution journey... average them in somehow?
 
         //val branchCandidates = this.currentCandidates!!.get(lastBranching.position!!);//candidates of A at critical pos of A
@@ -263,7 +264,7 @@ class SolverSudoku : Iterable<Cell>, IntermediateSudoku<Cell>, ReadableCells {
 
                 //boolean hasNonUnique = updatedConstraints.stream().anyMatch(c -> !c.hasUniqueBehavior());
                 if (hasNonUnique) {
-                    val currentCell: Cell = cells[position]!!
+                    val currentCell: CellWithOptionalSolution = cells[position]!!
                     val currentCandidatesSet: BitSet = currentCandidates[position]
                     var currentCandidate = -1
                     val numberOfCandidates = currentCandidatesSet.cardinality()
@@ -274,7 +275,7 @@ class SolverSudoku : Iterable<Cell>, IntermediateSudoku<Cell>, ReadableCells {
                                 this
                             )
                         ) currentCandidatesSet.clear(currentCandidate)
-                        currentCell.setCurrentValue(Cell.EMPTYVAL, false)
+                        currentCell.setCurrentValue(CellWithOptionalSolution.EMPTYVAL, false)
                     }
                 }
             }
@@ -314,7 +315,7 @@ class SolverSudoku : Iterable<Cell>, IntermediateSudoku<Cell>, ReadableCells {
                                 //todo this can't be right. the following line is potentially repeated several times... is a break statement missing?
                                 currentCandidates[uPos].clear(currentCandidate)
                         }
-                        cells[uPos]!!.setCurrentValue(Cell.EMPTYVAL, false)
+                        cells[uPos]!!.setCurrentValue(CellWithOptionalSolution.EMPTYVAL, false)
                     }
                 }
             }
@@ -400,14 +401,14 @@ class SolverSudoku : Iterable<Cell>, IntermediateSudoku<Cell>, ReadableCells {
         numberOfSymbols: Int,
         editable: Boolean,
         solution: Int
-    ): Cell = Cell(editable, solution, id, numberOfSymbols)
+    ): CellWithOptionalSolution = CellWithOptionalSolution(editable, solution, id, numberOfSymbols)
 
     override fun createEmptyCell(
         id: Int,
         numberOfSymbols: Int
-    ): Cell = Cell(id, numberOfSymbols)
+    ): CellWithOptionalSolution = CellWithOptionalSolution(id, numberOfSymbols)
 
-    override fun iterator(): Iterator<Cell> {
+    override fun iterator(): Iterator<CellWithOptionalSolution> {
         return cells.values.iterator()
     }
 

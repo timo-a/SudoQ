@@ -1,7 +1,6 @@
 package de.sudoq.model.solverGenerator.solution
 
-import de.sudoq.model.actionTree.Action
-import java.util.*
+import de.sudoq.model.solverGenerator.solver.Action
 
 /**
  * A Solution step for the [Sudoku]. Comprises
