@@ -24,6 +24,11 @@ fun Cell.toCellWithOptionalSolution(): CellWithOptionalSolution {
         .also { it.currentValue = this.currentValue }
 }
 
+@JvmName("mapFromOptional")
+fun map(cells: HashMap<Position, CellWithOptionalSolution>): HashMap<Position, Cell> {
+    return HashMap(cells.mapValues { it.value.toCell() })
+}
+
 @JvmName("mapToOptional")
 fun map(cells: HashMap<Position, Cell>): HashMap<Position, CellWithOptionalSolution> {
     return HashMap(cells.mapValues { it.value.toCellWithOptionalSolution() })

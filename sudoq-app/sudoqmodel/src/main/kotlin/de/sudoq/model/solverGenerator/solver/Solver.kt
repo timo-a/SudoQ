@@ -1,6 +1,5 @@
 package de.sudoq.model.solverGenerator.solver
 
-import de.sudoq.model.actionTree.SolveActionFactory
 import de.sudoq.model.solverGenerator.solution.DerivationCell
 import de.sudoq.model.solverGenerator.solution.Solution
 import de.sudoq.model.solverGenerator.solution.SolveDerivation
