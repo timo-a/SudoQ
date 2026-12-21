@@ -9,8 +9,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 
 import de.sudoq.model.solverGenerator.GenerationAlgo;
-import de.sudoq.model.solverGenerator.utils.PrettySudokuRepo2;
-import de.sudoq.model.solverGenerator.utils.SudokuTypeRepo4Tests;
 import de.sudoq.model.sudoku.Cell;
 import de.sudoq.model.sudoku.Position;
 import de.sudoq.model.sudoku.PositionMap;
@@ -18,13 +16,15 @@ import de.sudoq.model.sudoku.Sudoku;
 import de.sudoq.model.sudoku.SudokuBuilderNew;
 import de.sudoq.model.sudoku.SudokuUnderConstruction;
 import de.sudoq.model.sudoku.complexity.Complexity;
+import de.sudoq.model.testutils.PrettySudokuRepo;
+import de.sudoq.model.testutils.SudokuTypeRepo4Tests;
 
 
 class XSudokuTest {
 
     private static SudokuTypeRepo4Tests sudokuTypeRepo = new SudokuTypeRepo4Tests();
 
-    private PrettySudokuRepo2 sudokuRepo = new PrettySudokuRepo2(sudokuTypeRepo);
+    private PrettySudokuRepo sudokuRepo = new PrettySudokuRepo(sudokuTypeRepo);
 
     //todo this test doesn't have any assertions...
     @Test

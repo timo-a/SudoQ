@@ -1,18 +1,16 @@
 package de.sudoq.model.sudoku;
 
+import de.sudoq.model.persistence.IRepo
+import de.sudoq.model.persistence.xml.sudoku.ISudokuRepoProvider
+import de.sudoq.model.ports.persistence.ReadRepo
+import de.sudoq.model.sudoku.complexity.Complexity
+import de.sudoq.model.sudoku.sudokuTypes.SudokuType
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
+import de.sudoq.model.testutils.SudokuTypeRepo4Tests
 import io.mockk.every
 import io.mockk.mockk
-
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
-
-import de.sudoq.model.persistence.IRepo;
-import de.sudoq.model.persistence.xml.sudoku.ISudokuRepoProvider;
-import de.sudoq.model.ports.persistence.ReadRepo
-import de.sudoq.model.solverGenerator.utils.SudokuTypeRepo4Tests;
-import de.sudoq.model.sudoku.complexity.Complexity;
-import de.sudoq.model.sudoku.sudokuTypes.SudokuType
-import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes;
 import java.util.concurrent.TimeUnit
 
 class SudokuManagerTests {

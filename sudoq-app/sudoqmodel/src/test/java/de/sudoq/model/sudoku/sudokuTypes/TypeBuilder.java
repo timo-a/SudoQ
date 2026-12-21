@@ -1,7 +1,7 @@
 package de.sudoq.model.sudoku.sudokuTypes;
 
 import de.sudoq.model.ports.persistence.ReadRepo;
-import de.sudoq.model.solverGenerator.utils.SudokuTypeRepo4Tests;
+import de.sudoq.model.testutils.SudokuTypeRepo4Tests;
 
 public class TypeBuilder {
 

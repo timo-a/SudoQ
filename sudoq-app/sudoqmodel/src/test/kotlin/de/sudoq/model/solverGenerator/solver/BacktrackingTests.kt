@@ -1,12 +1,12 @@
 package de.sudoq.model.solverGenerator.solver
 
 import de.sudoq.model.solverGenerator.solver.helper.Backtracking
-import de.sudoq.model.solverGenerator.utils.PrettySudokuRepo2
-import de.sudoq.model.solverGenerator.utils.SudokuTypeRepo4Tests
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.PrettySudokuRepo
+import de.sudoq.model.testutils.SudokuTypeRepo4Tests
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
@@ -17,7 +17,7 @@ import java.nio.file.Paths
 import java.util.concurrent.TimeUnit
 
 internal class BacktrackingTests {
-    private val sudokuRepo = PrettySudokuRepo2(sudokuTypeRepo)
+    private val sudokuRepo = PrettySudokuRepo(sudokuTypeRepo)
 
     @Test
     fun initialisation() {

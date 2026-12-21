@@ -1,11 +1,11 @@
 package de.sudoq.model.solverGenerator.utils.parser
 
-import de.sudoq.model.solverGenerator.utils.superscriptToInt
 import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
+import de.sudoq.model.testutils.superscriptToInt
 import java.text.ParseException
 import java.util.stream.IntStream.range
 

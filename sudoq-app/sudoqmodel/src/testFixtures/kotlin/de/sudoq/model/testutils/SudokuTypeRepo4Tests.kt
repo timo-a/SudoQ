@@ -1,20 +1,30 @@
-package de.sudoq.model.solverGenerator.utils
+package de.sudoq.model.testutils
 
 import de.sudoq.model.ports.persistence.ReadRepo
 import de.sudoq.model.sudoku.Constraint
 import de.sudoq.model.sudoku.ConstraintType
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.UniqueConstraintBehavior
-import de.sudoq.model.sudoku.complexity.Complexity.*
+import de.sudoq.model.sudoku.complexity.Complexity.arbitrary
+import de.sudoq.model.sudoku.complexity.Complexity.difficult
 import de.sudoq.model.sudoku.complexity.Complexity.easy
+import de.sudoq.model.sudoku.complexity.Complexity.infernal
+import de.sudoq.model.sudoku.complexity.Complexity.medium
 import de.sudoq.model.sudoku.complexity.ComplexityConstraint
 import de.sudoq.model.sudoku.sudokuTypes.ComplexityConstraintBuilder
 import de.sudoq.model.sudoku.sudokuTypes.PermutationProperties
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
-import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.*
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.HyperSudoku
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.Xsudoku
-
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.samurai
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.squigglya
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.squigglyb
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.stairstep
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.standard16x16
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.standard4x4
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.standard6x6
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes.standard9x9
 import kotlin.math.sqrt
 
 operator fun Position.plus(other: Position): Position {
@@ -304,4 +314,3 @@ class SudokuTypeRepo4Tests : ReadRepo<SudokuType> {
         i.map { PermutationProperties.entries[it] }
 
 }
-

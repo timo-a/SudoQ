@@ -1,4 +1,4 @@
-package de.sudoq.model.solverGenerator.utils
+package de.sudoq.model.testutils
 
 private const val NORMAL_DIGITS = "0123456789"
 private const val SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹"
