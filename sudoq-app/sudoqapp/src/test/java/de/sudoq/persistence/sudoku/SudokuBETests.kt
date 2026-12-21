@@ -8,6 +8,8 @@ import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.ComplexityConstraintBuilder
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
+import de.sudoq.model.testutils.PrettySudokuRepo
+import de.sudoq.model.testutils.SudokuTypeRepo4Tests
 import de.sudoq.persistence.XmlHelper
 import de.sudoq.persistence.XmlTree
 import org.amshove.kluent.invoking
@@ -86,6 +88,8 @@ class SudokuBETests {
 
     @Test
     fun testFromXmlError() {
+        val typeRepo = SudokuTypeRepo4Tests()
+        val repo = PrettySudokuRepo()
         val sudoku = Sudoku(sudokuType9x9, Complexity.easy)
         val sudokuBE = SudokuBE(
             sudoku.id, sudoku.transformCount,

@@ -10,7 +10,7 @@ import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
 import java.io.File
 import java.nio.file.Path
 
-open class PrettySudokuRepo(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku> {
+open class PrettySudokuRepo(val typeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4Tests()) : IRepo<Sudoku> {
 
     override fun create(): Sudoku {
         TODO("Not yet implemented")
