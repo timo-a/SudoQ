@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
     `java-library`
+    `java-test-fixtures`
 }
 
 dependencies {
@@ -40,20 +41,21 @@ val testRuntimeOnly by configurations.getting
 sourceSets {
     val main by getting
     val test by getting
+    val testFixtures by getting
 
     create("othertests") {
         java.srcDir("src/otherTests/java")
         kotlin.srcDir("src/otherTests/kotlin")
         resources.srcDir("src/otherTests/resources")
-        compileClasspath += main.output + test.output
-        runtimeClasspath += main.output + test.output
+        compileClasspath += main.output + testFixtures.output + test.output
+        runtimeClasspath += main.output + testFixtures.output + test.output
     }
     create("solvertests") {
         java.srcDir("src/solverTests/java")
         kotlin.srcDir("src/solverTests/kotlin")
         resources.srcDir("src/solverTests/resources")
-        compileClasspath += main.output + test.output
-        runtimeClasspath += main.output + test.output
+        compileClasspath += main.output + testFixtures.output + test.output
+        runtimeClasspath += main.output + testFixtures.output + test.output
     }
 }
 

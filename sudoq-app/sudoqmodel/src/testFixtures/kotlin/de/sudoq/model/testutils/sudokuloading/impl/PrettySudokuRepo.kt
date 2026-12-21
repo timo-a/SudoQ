@@ -1,4 +1,4 @@
-package de.sudoq.model.solverGenerator.utils
+package de.sudoq.model.testutils.sudokuloading.impl
 
 import de.sudoq.model.persistence.IRepo
 import de.sudoq.model.sudoku.Cell
@@ -7,10 +7,11 @@ import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
+import de.sudoq.model.testutils.sudokuloading.api.SudokuTypeRepo4Tests
 import java.io.File
 import java.nio.file.Path
 
-open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku> {
+open class PrettySudokuRepo(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku> {
 
     override fun create(): Sudoku {
         TODO("Not yet implemented")
@@ -36,8 +37,8 @@ open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku>
     }
 
     protected fun loadAndClean(relPath: Path): List<List<String>> {
-        val f =  getSudokuFile(relPath)
-        val ls: List<List<String>> = f.readLines()
+        val lines = getSudokuLines(relPath)
+        val ls: List<List<String>> = lines
             .map {
                 it.replace("|", "")
                 .replace("-", "")
@@ -49,6 +50,13 @@ open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku>
             }
 
         return ls
+    }
+
+    open protected fun getSudokuLines(path: Path): List<String> {
+        val resourcePath = path.toString().replace('\\', '/')
+        val inputStream = javaClass.classLoader.getResourceAsStream(resourcePath)
+            ?: throw IllegalArgumentException("Resource not found: $resourcePath")
+        return inputStream.bufferedReader().use { it.readLines() }
     }
 
     open protected fun getSudokuFile(path: Path): File {
