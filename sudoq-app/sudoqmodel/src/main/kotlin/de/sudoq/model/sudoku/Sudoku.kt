@@ -56,11 +56,10 @@ open class Sudoku private constructor(
         // iterate over the positions of the type and create the cells
         type.validPositions.forEachIndexed { index, position ->
             var cellId = index + 1
-            cells[position] = if (map.contains(position)) {
-                    val editable = position !in setValues
-                    Cell(editable, map[position], cellId, type.numberOfSymbols)
-            } else {
-                    Cell(cellId, type.numberOfSymbols)
+            require(map.contains(position)) { "Position $position not found in map" }
+            cells[position] = run {
+                val editable = position !in setValues
+                Cell(editable, map[position], cellId, type.numberOfSymbols)
             }
             cellPositions[cellId] = position
         }
