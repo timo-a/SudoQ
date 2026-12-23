@@ -1,6 +1,5 @@
 package de.sudoq.model.testutils
 
-import de.sudoq.model.persistence.IRepo
 import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
@@ -10,11 +9,7 @@ import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
 import java.io.File
 import java.nio.file.Path
 
-open class PrettySudokuRepo(val typeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4Tests()) : IRepo<Sudoku> {
-
-    override fun create(): Sudoku {
-        TODO("Not yet implemented")
-    }
+open class PrettySudokuRepo(val typeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4Tests()) {
 
     fun read(path: Path, complexity: Complexity): Sudoku {
         val ls = loadAndClean(path)
@@ -105,24 +100,5 @@ open class PrettySudokuRepo(val typeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4
     protected fun parseValue(s: String) :Int {
         return s.toInt() - 1
     }
-
-
-
-    override fun update(t: Sudoku): Sudoku {
-        TODO("Not yet implemented")
-    }
-
-    override fun delete(id: Int) {
-        TODO("Not yet implemented")
-    }
-
-    override fun ids(): List<Int> {
-        TODO("Not yet implemented")
-    }
-
-    override fun read(id: Int): Sudoku {
-        TODO("Not yet implemented")
-    }
-
 
 }
