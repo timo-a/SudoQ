@@ -53,9 +53,10 @@ open class PrettySudokuRepo(val typeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4
         return inputStream.bufferedReader().use { it.readLines() }
     }
 
-    open protected fun getSudokuFile(path: Path): File {
+    protected open fun getSudokuFile(path: Path): File {
         val classLoader = javaClass.classLoader
         return File(classLoader.getResource(path.toString())!!.file)
+            .also { require(it.exists()) }
     }
 
     protected fun parseSudoku(id:Int, type: SudokuType, complexity: Complexity, ss: List<List<String>>): Sudoku {
