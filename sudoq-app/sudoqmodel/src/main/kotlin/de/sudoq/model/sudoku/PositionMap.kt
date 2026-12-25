@@ -18,7 +18,7 @@ package de.sudoq.model.sudoku
  */
 class PositionMap<T> private constructor(
     private val dimension: Position,
-    private val values: Array<T?>
+    private val values: Array<T?> //todo why can this be null?
 ) : Cloneable {
 
     init {

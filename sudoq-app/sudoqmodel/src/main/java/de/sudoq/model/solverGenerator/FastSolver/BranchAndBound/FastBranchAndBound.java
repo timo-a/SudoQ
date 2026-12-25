@@ -5,10 +5,12 @@ import java.util.List;
 
 import de.sudoq.model.solverGenerator.solver.ComplexityRelation;
 import de.sudoq.model.solverGenerator.solver.Solver;
+import de.sudoq.model.solverGenerator.solver.SolverSudoku;
 import de.sudoq.model.solverGenerator.solver.helper.Backtracking;
 import de.sudoq.model.solverGenerator.solver.helper.SolveHelper;
 import de.sudoq.model.sudoku.Position;
 import de.sudoq.model.sudoku.Sudoku;
+import de.sudoq.model.sudoku.complexity.Complexity;
 import de.sudoq.model.sudoku.complexity.ComplexityConstraint;
 
 public class FastBranchAndBound extends Solver {
@@ -22,6 +24,10 @@ public class FastBranchAndBound extends Solver {
      */
     public FastBranchAndBound(Sudoku sudoku) {
         super(sudoku);
+    }
+
+    public FastBranchAndBound(SolverSudoku solverSudoku, Complexity complexity) {
+        super(solverSudoku, complexity);
     }
 
 
