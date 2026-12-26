@@ -5,8 +5,6 @@ import de.sudoq.model.actionTree.SolveActionFactory
 import de.sudoq.model.solverGenerator.Generator
 import de.sudoq.model.solverGenerator.GeneratorCallback
 import de.sudoq.model.solverGenerator.solution.Solution
-import de.sudoq.model.solverGenerator.utils.PrettySudokuRepo2
-import de.sudoq.model.solverGenerator.utils.SudokuTypeRepo4Tests
 import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.PositionMap
@@ -16,6 +14,8 @@ import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypeProvider.getSudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
 import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.PrettySudokuRepo
+import de.sudoq.model.testutils.SudokuTypeRepo4Tests
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
@@ -32,7 +32,7 @@ import java.time.temporal.ChronoUnit
 import java.util.concurrent.CompletableFuture
 
 internal class GameTests {
-    private val sudokuRepo = PrettySudokuRepo2(sudokuTypeRepo)
+    private val sudokuRepo = PrettySudokuRepo(sudokuTypeRepo)
 
     /**
      * This is the former @BeforeAll init method. it takes suspiciously long to generate a sudoku todo investigate!

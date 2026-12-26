@@ -1,6 +1,5 @@
 package de.sudoq.model.solverGenerator.solver
 
-import de.sudoq.model.actionTree.SolveActionFactory
 import de.sudoq.model.solverGenerator.solution.DerivationCell
 import de.sudoq.model.solverGenerator.solution.Solution
 import de.sudoq.model.solverGenerator.solution.SolveDerivation
@@ -9,28 +8,20 @@ import de.sudoq.model.solvingAssistant.HintTypes
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.PositionMap
 import de.sudoq.model.sudoku.Sudoku
+import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.complexity.ComplexityConstraint
 import java.util.*
 
 /**
  * Diese Klasse bietet Methoden zum Lösen eines Sudokus. Sowohl einzelne Felder, als auch gesamte Sudokus können gelöst
  * werden. Auch das Validieren eines Sudokus auf Lösbarkeit ist möglich.
+ *
+ * @param solverSudoku the SolverSudoku, used by this solver
  */
-open class Solver(sudoku: Sudoku) {
+open class Solver(@JvmField // for classes like FastBranchAndBound which are still in Java
+                  val solverSudoku: SolverSudoku, complexity: Complexity) {
 
-    /**
-     * Returns the sudoku this solver is working on.
-     * The returned object not identical to the object passed as parameter to the constructor!
-     * A solverSudoku is returned, containing the original parameter-sudoku.
-     *
-     * @return Das Sudoku-Objekt, auf dem der Solver arbeitet
-     */
-    /**
-     * Das Sudoku, welches von diesem Solver gelöst wird
-     */
-    @JvmField //todo remove when migration to kotlin complete
-    var solverSudoku: SolverSudoku
-
+    @Deprecated("Use property whenever possible")
     fun getSolverSudoku(): SolverSudoku {
         return solverSudoku
     }
@@ -721,21 +712,16 @@ if there is another candidate -> advance
             println(sudoku)
         }
     }
-    /* Constructors */ /**
-     * Creates a new solver for `sudoku`.
-     * If the argument is null, a IllegalArgumentException is thrown.
-     * All methods of this class refer to this sudoku object.
-     *
-     * @param sudoku
-     * Sudoku to be solved by this solver
-     * @throws IllegalArgumentException
-     * if `sudoku == null`
-     */
+    /* Constructors */
     init {
-        solverSudoku = SolverSudoku(sudoku)
-        complConstr = sudoku.sudokuType.buildComplexityConstraint(sudoku.complexity)
+        complConstr = solverSudoku.sudokuType.buildComplexityConstraint(complexity)
 
         helper = makeHelperList()
         numberOfHelpers = helper.size
     }
+
+    /**
+     * Pass a Sudoku. It will not be modified.
+     */
+    constructor(sudoku: Sudoku) : this(SolverSudoku(sudoku), sudoku.complexity)
 }

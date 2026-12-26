@@ -1,9 +1,9 @@
 package de.sudoq.model.sudoku
 
 import de.sudoq.model.ports.persistence.ReadRepo
-import de.sudoq.model.solverGenerator.utils.SudokuTypeRepo4Tests
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
+import de.sudoq.model.testutils.SudokuTypeRepo4Tests
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should match all with`

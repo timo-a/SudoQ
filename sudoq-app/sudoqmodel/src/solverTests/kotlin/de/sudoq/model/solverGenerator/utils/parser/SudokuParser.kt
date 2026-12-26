@@ -5,6 +5,7 @@ import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
+import de.sudoq.model.testutils.superscriptToInt
 import java.text.ParseException
 import java.util.stream.IntStream.range
 
@@ -35,7 +36,7 @@ open class SudokuParser {
             }
             else -> s.forEach {
                 if (it in "¹²³⁴⁵⁶⁷⁸⁹")
-                    c.toggleNote(it - '¹')
+                    c.toggleNote(it.superscriptToInt())
                 else
                     throw ParseException("Cell could not be parsed: >$s<", -1)
             }

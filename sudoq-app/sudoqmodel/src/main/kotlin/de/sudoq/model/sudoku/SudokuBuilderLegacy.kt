@@ -23,6 +23,11 @@ class SudokuBuilderLegacy(private val type: SudokuType?) {
     private val solutions: PositionMap.Builder<Int> = PositionMap.Builder(type!!.size)
     private val setValues: MutableSet<Position> = HashSet()
 
+    //init {
+    //    type?.validPositions?.forEach { solutions.put(it, -1) }
+    //}
+    //todo what???
+
     /**
      * Creates a Builder for a [Sudoku] of the specified type.
      *

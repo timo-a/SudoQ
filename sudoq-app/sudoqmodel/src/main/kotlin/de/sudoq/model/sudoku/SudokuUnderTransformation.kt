@@ -24,11 +24,11 @@ open class SudokuUnderTransformation(
     companion object {
 
         fun map(cell: Cell) : SimpleCell {
-            return SimpleCell(cell.isEditable, cell.solution, cell.id, cell.numberOfValues)
+            return SimpleCell(cell.isEditable, cell.solution + 1, cell.id, cell.numberOfValues)
         }
 
         fun map(cell: SimpleCell) : Cell {
-            return Cell(cell.isEditable, cell.value, cell.id, cell.numberOfValues)
+            return Cell(cell.isEditable, cell.value - 1, cell.id, cell.numberOfValues)
         }
     }
 
@@ -100,7 +100,6 @@ open class SudokuUnderTransformation(
     override fun toString(): String {
         val sb = StringBuilder()
         val OFFSET = if (sudokuType.numberOfSymbols < 10) "" else " "
-        val EMPTY = if (sudokuType.numberOfSymbols < 10) "x" else "xx"
         val NONE = if (sudokuType.numberOfSymbols < 10) " " else "  "
         for (j in 0 until sudokuType.size.y) {
             for (i in 0 until sudokuType.size.x) {
@@ -109,7 +108,6 @@ open class SudokuUnderTransformation(
                 if (hasCell(position)) { //cell exists
                     val value = getCell(position).value
                     op = when {
-                        value == -1 -> EMPTY
                         value < 10 -> OFFSET + value
                         else -> value.toString() + ""
                     }

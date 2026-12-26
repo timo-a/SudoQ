@@ -243,7 +243,7 @@ class TransformerTests {
         for (y in 0..<length)
             for (x in 0..<length)
                 if (values[y * 21 + x] != ' ') {
-                    val value = (values[y * 21 + x].toString() + "").toInt() - 1
+                    val value = (values[y * 21 + x].toString() + "").toInt()
                     val cell = SimpleCell(true, value, value, length)
                     map[Position[x, y]] = cell
                 }
@@ -251,12 +251,7 @@ class TransformerTests {
     }
 
     private fun initializeMap(length: Int, values: IntArray): MutableMap<Position, SimpleCell> {
-        for (i in values.indices) {
-            values[i]--
-        }
         val map: MutableMap<Position, SimpleCell> = HashMap()
-
-        // assertTrue(ss99[0] == 8);
 
         for (y in 0..<length)
             for (x in 0..<length) {
@@ -271,7 +266,7 @@ class TransformerTests {
         var elcount: Int
 
         for (c in sudoku.sudokuType) {
-            for (i in 0..<c.size) {
+            for (i in 1..c.size) {
                 elcount = 0
                 for (p in c) {
                     if (sudoku.getCell(p).value == i) elcount++

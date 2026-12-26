@@ -1,7 +1,7 @@
 package de.sudoq.model.solverGenerator.solution
 
-import de.sudoq.model.actionTree.SolveActionFactory
-import de.sudoq.model.sudoku.Cell
+import de.sudoq.model.solverGenerator.solver.SolveActionFactory
+import de.sudoq.model.sudoku.CellWithOptionalSolution
 import de.sudoq.model.sudoku.Constraint
 import de.sudoq.model.sudoku.ConstraintType
 import de.sudoq.model.sudoku.Position
@@ -15,7 +15,7 @@ internal class SolutionTests {
     @Test
     fun standardTest() {
         val sol = Solution()
-        val act = SolveActionFactory().createAction(5, Cell(true, 3, -1, 9))
+        val act = SolveActionFactory().createAction(5, CellWithOptionalSolution(true, 3, -1, 9))
         sol.action = act
         sol.action `should be equal to` act
         sol.action = null

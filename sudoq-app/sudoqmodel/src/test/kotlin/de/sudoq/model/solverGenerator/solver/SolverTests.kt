@@ -1,61 +1,58 @@
 package de.sudoq.model.solverGenerator.solver
 
-import de.sudoq.model.ports.persistence.ReadRepo
 import de.sudoq.model.solverGenerator.solution.Solution
 import de.sudoq.model.solverGenerator.solution.SolveDerivation
-import de.sudoq.model.solverGenerator.utils.SudokuTypeRepo4Tests
 import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.PositionMap
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.SudokuBuilderLegacy
 import de.sudoq.model.sudoku.complexity.Complexity
-import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
+import de.sudoq.model.testutils.PrettySudoku16Repo
+import de.sudoq.model.testutils.SudokuTypeRepo4Tests
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should not be`
 import org.amshove.kluent.`should not be equal to`
 import org.amshove.kluent.shouldContainNone
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
+import java.nio.file.Paths
 import java.util.concurrent.TimeUnit
 
 internal class SolverTests {
-    private lateinit var sudoku: Sudoku
-    private lateinit var sudoku16x16: Sudoku
-    private lateinit var solver: Solver
-    private lateinit var solution16x16: PositionMap.Builder<Int?>
+    private val sudokuTypeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4Tests()
 
-    private val sudokuTypeRepo: ReadRepo<SudokuType> = SudokuTypeRepo4Tests()
+    @Nested
+    inner class Type9X9 {
 
+        private lateinit var sudoku: Sudoku
 
-    @BeforeEach
-    fun before() {
-        sudoku = SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo)
-            .complexity(Complexity.arbitrary)
-            .build()
-        solver = Solver(sudoku)
-        sudoku16x16 = SudokuBuilderLegacy(SudokuTypes.standard16x16, sudokuTypeRepo)
-            .complexity(Complexity.arbitrary)
-            .build()
-        solution16x16 = PositionMap.Builder(sudoku16x16.sudokuType.size)
-    }
+        private lateinit var solver: Solver
 
-    @Test
-    fun test1() {
-        val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
-        for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
-        val solver = Solver(initialSudoku)
-        solver.solveAll(true, false, true)
-        val ls: List<Solution> = solver.solutions!!
-        println(ls.first())
-    }
+        @BeforeEach
+        fun before() {
+            sudoku = SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo)
+                .complexity(Complexity.arbitrary)
+                .build()
+            solver = Solver(sudoku)
+        }
 
-    /** convenience init sudoku	  */
-    private fun initSudoku9x9(): Sudoku {
-        val assignment = """
+        @Test
+        fun test1() {
+            val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
+            for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
+            val solver = Solver(initialSudoku)
+            solver.solveAll(true, false, true)
+            val ls: List<Solution> = solver.solutions!!
+            println(ls.first())
+        }
+
+        /** convenience init sudoku	  */
+        private fun initSudoku9x9(): Sudoku {
+            val assignment = """
             1    |    7|  9  
               3  |  2  |    8
             _ _ 9|6 _ _|5 _ _
@@ -66,230 +63,177 @@ internal class SolverTests {
               4  |     |    7
             _ _ 7|_ _ _|3 _ _
         """.trimIndent()
-        return parse9x9FromBlock(assignment)
+            return parse9x9FromBlock(assignment)
+        }
+        fun parse9x9FromBlock(block: String): Sudoku {
+            val sudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
+
+            block.lines().forEachIndexed { y, line ->
+                line.chunked(2).forEachIndexed { x, value ->
+                    when (value[0]) {
+                        ' ', '_', '.' -> {}
+                        in '1'..'9' -> sudoku.getCell(Position[x, y]).currentValue =
+                            value[0].digitToInt() - 1
+
+                        else -> throw IllegalArgumentException("Invalid character: $value")
+                    }
+                }
+            }
+            return sudoku
+        }
+
+        @Test
+        @Timeout(value = 3, unit = TimeUnit.SECONDS)
+        fun solveOneAutomaticallyApplied() {
+            val sudoku = initSudoku9x9()
+            val solver = Solver(sudoku)
+            val solverSudoku = solver.solverSudoku
+            var solution = solver.solveOne(true)
+            while (solution != null && solution.action != null) {
+                println("loop in test")
+                val sd: SolveDerivation = solution.getDerivations().last()
+                val c = solverSudoku.getCell(sd.cellIterator.next().position)
+                c.currentValue `should not be equal to` Cell.EMPTYVAL
+                solution = solver.solveOne(true)
+            }
+
+            // after solving everything, every cell should be filled
+            solverSudoku.shouldContainNone { f -> f.currentValue == Cell.EMPTYVAL }
+        }
+
+
+        @Test
+        @Timeout(value = 3, unit = TimeUnit.SECONDS)
+        fun solveOneManuallyApplied() {
+            val sudoku = initSudoku9x9()
+            val solver = Solver(sudoku)
+            val solverSudoku = solver.solverSudoku
+            var solution = solver.solveOne(false)
+            while (solution != null && solution.action != null) {
+                val sd: SolveDerivation = solution.getDerivations().last()
+                solution.action!!.execute()
+                val c = solverSudoku.getCell(sd.cellIterator.next().position)
+                c.currentValue `should not be equal to` Cell.EMPTYVAL
+                solution = solver.solveOne(false)
+            }
+
+            solverSudoku.shouldContainNone { f -> f.currentValue == Cell.EMPTYVAL }
+        }
+        /**
+         * Unique behaviour constraint is expected to fail because of 2 zeroes in the first row
+         */
+        @Test
+        @Timeout(value = 3, unit = TimeUnit.SECONDS)
+        fun solveOneIncorrect() {
+            // GIVEN
+            val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
+            for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
+            initialSudoku.getCell(Position[1, 0]).currentValue = 0 //set a second cell to 0
+            val solver = Solver(initialSudoku)
+
+            // WHEN
+            val solution = solver.solveOne(true)
+
+            // THEN
+            solution `should be` null
+        }
+
+        @Test
+        @Timeout(value = 3, unit = TimeUnit.SECONDS)
+        fun solveAll() {
+            val sudoku = initSudoku9x9()
+            val solver = Solver(sudoku)
+            val solverSudoku = solver.solverSudoku
+
+            solver.solveAll(true, false, false)
+            val solutions: List<Solution> = solver.solutions!!
+            for (solution in solutions) {
+                for (sd in solution.getDerivations()) sd `should not be` null
+            }
+
+            for (f in solverSudoku) f.currentValue `should not be equal to` Cell.EMPTYVAL
+        }
+
+        @Test
+        @Timeout(value = 3, unit = TimeUnit.SECONDS)
+        fun solveAllIncorrect() {
+            // GIVEN
+            val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
+            for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
+            initialSudoku.getCell(Position[1, 0]).currentValue = 0 //set a second cell to 0
+            val solver = Solver(initialSudoku)
+
+            // WHEN
+            val response = solver.solveAll(true, false)
+
+            // THEN
+            response `should be` false
+        }
+
+        @Test
+        fun noConstraintSaturation() {
+            sudoku.getCell(Position[0, 0]).currentValue = 0
+            sudoku.getCell(Position[1, 0]).currentValue = 0
+
+            val solver = Solver(sudoku)
+            Assertions.assertEquals(ComplexityRelation.INVALID, solver.validateDeprecated().first)
+        }
+
     }
-    fun parse9x9FromBlock(block: String): Sudoku {
-        val sudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
 
-        block.lines().forEachIndexed { y, line ->
-            line.chunked(2).forEachIndexed { x, value ->
-                when (value[0]) {
-                    ' ', '_', '.' -> {}
-                    in '1'..'9' -> sudoku.getCell(Position[x, y]).currentValue =
-                        value[0].digitToInt() - 1
+    @Nested
+    inner class Type16X16 {
 
-                    else -> throw IllegalArgumentException("Invalid character: $value")
+        val sudokuRepo: PrettySudoku16Repo = PrettySudoku16Repo(sudokuTypeRepo)
+
+        @Test
+        fun hashing() {
+            val map: MutableMap<Position?, Int?> = HashMap()
+            for (i in 0..15) {
+                for (j in 0..15) {
+                    map[Position[i, j]] = 16 * i + j
+                }
+            }
+
+            var count = 0
+            for (i in 0..15) {
+                for (j in 0..15) {
+                    Assertions.assertEquals(map[Position[i, j]], count)
+                    count++
                 }
             }
         }
-        return sudoku
-    }
 
-    @Test
-    @Timeout(value = 3, unit = TimeUnit.SECONDS)
-    fun solveOneAutomaticallyApplied() {
-        val sudoku = initSudoku9x9()
-        val solver = Solver(sudoku)
-        val solverSudoku = solver.solverSudoku
-        var solution = solver.solveOne(true)
-        while (solution != null && solution.action != null) {
-            println("loop in test")
-            val sd: SolveDerivation = solution.getDerivations().last()
-            val c = solverSudoku.getCell(sd.cellIterator.next().position)
-            c.currentValue `should not be equal to` Cell.EMPTYVAL
-            solution = solver.solveOne(true)
+        @Test
+        fun standard16x16() {
+            val solverSudoku = sudokuRepo.readSolverSudoku(
+                Paths.get("persistence/solversudoku/16_solver_1.pretty"),
+                Complexity.arbitrary
+            )
+
+            val solver = Solver(solverSudoku, Complexity.arbitrary)
+            val cr = solver.validateDeprecated()
+
+            //assertEquals(ComplexityRelation.CONSTRAINT_SATURATION, cr); todo fix complexity determiation
+
         }
 
-        // after solving everything, every cell should be filled
-        solverSudoku.shouldContainNone { f -> f.currentValue == Cell.EMPTYVAL }
-    }
+        @Test
+        fun standard16x16No2() {
+            val solverSudoku = sudokuRepo.readSolverSudoku(
+                Paths.get("persistence/solversudoku/16_solver_2.pretty"),
+                Complexity.arbitrary
+            )
 
+            val solver = Solver(solverSudoku, Complexity.arbitrary)
+            val cr = solver.validateDeprecated()
 
-    @Test
-    @Timeout(value = 3, unit = TimeUnit.SECONDS)
-    fun solveOneManuallyApplied() {
-        val sudoku = initSudoku9x9()
-        val solver = Solver(sudoku)
-        val solverSudoku = solver.solverSudoku
-        var solution = solver.solveOne(false)
-        while (solution != null && solution.action != null) {
-            val sd: SolveDerivation = solution.getDerivations().last()
-            solution.action!!.execute()
-            val c = solverSudoku.getCell(sd.cellIterator.next().position)
-            c.currentValue `should not be equal to` Cell.EMPTYVAL
-            solution = solver.solveOne(false)
+            //assertEquals(ComplexityRelation.CONSTRAINT_SATURATION, cr);
+
         }
 
-        solverSudoku.shouldContainNone { f -> f.currentValue == Cell.EMPTYVAL }
-    }
-
-    /**
-     * Unique behaviour constraint is expected to fail because of 2 zeroes in the first row
-     */
-    @Test
-    @Timeout(value = 3, unit = TimeUnit.SECONDS)
-    fun solveOneIncorrect() {
-        // GIVEN
-        val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
-        for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
-        initialSudoku.getCell(Position[1, 0]).currentValue = 0 //set a second cell to 0
-        val solver = Solver(initialSudoku)
-
-        // WHEN
-        val solution = solver.solveOne(true)
-
-        // THEN
-        solution `should be` null
-    }
-
-    @Test
-    @Timeout(value = 3, unit = TimeUnit.SECONDS)
-    fun solveAll() {
-        val sudoku = initSudoku9x9()
-        val solver = Solver(sudoku)
-        val solverSudoku = solver.solverSudoku
-
-        solver.solveAll(true, false, false)
-        val solutions: List<Solution> = solver.solutions!!
-        for (solution in solutions) {
-            for (sd in solution.getDerivations()) sd `should not be` null
-        }
-
-        for (f in solverSudoku) f.currentValue `should not be equal to` Cell.EMPTYVAL
-    }
-
-    @Test
-    @Timeout(value = 3, unit = TimeUnit.SECONDS)
-    fun solveAllIncorrect() {
-        // GIVEN
-        val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
-        for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
-        initialSudoku.getCell(Position[1, 0]).currentValue = 0 //set a second cell to 0
-        val solver = Solver(initialSudoku)
-
-        // WHEN
-        val response = solver.solveAll(true, false)
-
-        // THEN
-        response `should be` false
-    }
-
-
-    @Test
-    fun hashing() {
-        val map: MutableMap<Position?, Int?> = HashMap()
-        for (i in 0..15) {
-            for (j in 0..15) {
-                map[Position[i, j]] = 16 * i + j
-            }
-        }
-
-        var count = 0
-        for (i in 0..15) {
-            for (j in 0..15) {
-                Assertions.assertEquals(map[Position[i, j]], count)
-                count++
-            }
-        }
-    }
-
-    @Test
-    fun standard16x16() {
-        val pattern: MutableList<String> = mutableListOf( //
-            "__F_9_C734_5AE__",  //
-            "C___5______BD93_",  //
-            "_63A0_E_9__D5B_1",  //
-            "458_3D___2_0F_C_",  //
-
-            "F_5__46__D_3_2__",  //
-            "8B___C__2__41___",  //
-            "2__CE__A_0__3__9",  //
-            "391E_2__A786____",  //
-
-            "BE75_03___D_____",  //
-            "_8C_2______7__1_",  //
-            "_A9__1FD5B28E___",  //
-            "___D___B_C_____6",  //
-
-            "E_D_8_1_6A___5_F",  //
-            "__0_A9______2___",  //
-            "______D_____6C7A",  //
-            "___1_B_2_F__0_E_"
-        )
-        parse16x16(pattern)
-
-        val solver = Solver(sudoku16x16)
-        val cr = solver.validateDeprecated()
-
-        //assertEquals(ComplexityRelation.CONSTRAINT_SATURATION, cr); todo fix complexity determiation
-
-    }
-
-    private fun parse16x16(pattern: MutableList<String>) {
-        for (row in pattern.indices) {
-            val rowS = pattern[row]
-            for (col in 0..<rowS.length) {
-                val c = rowS[col]
-                if (c == '_') continue
-                solution16x16.put(Position[col, row], parseHex(c))
-            }
-        }
-    }
-
-    @Test
-    fun standard16x16No2() {
-        val pattern: MutableList<String> = mutableListOf( //
-            "0__123__B_5___6_",
-            "__7___6__2__895A",
-            "_B__9__0_C_A__D_",
-            "2__E1__D___8__B_",
-
-            "C___7__9_B1_0E__",
-            "A65____F___E__4C",
-            "___9_4E__3_7__A_",
-            "F__48B__0_____7_",
-
-            "_1_____C__B47__2",
-            "_C__E_2__D7_F___",
-            "47__0___1___C8E_",
-            "__B3_5F_C__6___4",
-
-            "_2__B___5__3A__F",
-            "_6__F_4_D__0__1_",
-            "A0E8__C__1___D__",
-            "_D___A_1__C24__B"
-        )
-        parse16x16(pattern)
-
-        val solver = Solver(sudoku16x16)
-        val cr = solver.validateDeprecated()
-
-        //assertEquals(ComplexityRelation.CONSTRAINT_SATURATION, cr);
-
-    }
-
-    @Test
-    fun noConstraintSaturation() {
-        sudoku.getCell(Position[0, 0]).currentValue = 0
-        sudoku.getCell(Position[1, 0]).currentValue = 0
-
-        val solver = Solver(sudoku)
-        Assertions.assertEquals(ComplexityRelation.INVALID, solver.validateDeprecated().first)
-    }
-
-    companion object {
-        private const val PRINT_SOLUTIONS = false
-
-        private fun parseHex(c: Char): Int {
-            return when (c) {
-                in '0'..'9' -> c.code - '0'.code
-                in 'A'..'F' -> c.code - 'A'.code
-                else -> throw IllegalArgumentException("illegal character: $c")
-            }
-        }
-    }
-} // TEMPLATE 16x16
-/*
+// TEMPLATE 16x16
+        /*
  * sudoku16x16.getField(Position.get(0, 0)).setCurrentValue(0); sudoku16x16.getField(Position.get(1,
  * 0)).setCurrentValue(6); sudoku16x16.getField(Position.get(2, 0)).setCurrentValue(7); sudoku16x16.getField(new
  * Position(3, 0)).setCurrentValue(1); sudoku16x16.getField(Position.get(4, 0)).setCurrentValue(5);
@@ -445,4 +389,5 @@ internal class SolverTests {
  * Position(13, 15)).setCurrentValue(2); sudoku16x16.getField(Position.get(14, 15)).setCurrentValue(9);
  * sudoku16x16.getField(Position.get(15, 15)).setCurrentValue(4);
  */
-
+    }
+}

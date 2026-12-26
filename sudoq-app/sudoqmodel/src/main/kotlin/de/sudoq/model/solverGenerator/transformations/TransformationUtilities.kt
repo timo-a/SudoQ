@@ -10,6 +10,7 @@ package de.sudoq.model.solverGenerator.transformations
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.SudokuUnderTransformation
+import kotlin.math.ceil
 
 /**
  * Fundamental building blocks for transformations
@@ -209,38 +210,20 @@ fun changeSymbols(sudoku: SudokuUnderTransformation) {
     }
 }
 
-/** Returns a permutation as a map. Identity is never returned */
+/** Returns a permutation as a map where at least 90% of symbols change */
 private fun createPermutation(sudoku: SudokuUnderTransformation): Map<Int, Int> {
-    val permutationRule: MutableMap<Int, Int> = HashMap()
     val numberOfSymbols = sudoku.sudokuType.numberOfSymbols
-    val tries = Math.sqrt(numberOfSymbols.toDouble()).toInt() // wurzel(numberOfElements)
-    // versuche, damit wir
-    // deterministisch
-    // bleiben
-    var success: Boolean
-    for (i in sudoku.sudokuType.symbolIterator) {
-        success = false
-        run {
-            var j = 0
-            while (j < tries && !success) {
-                val otherNum = randomOtherNumber(i, numberOfSymbols)
-                if (!permutationRule.containsValue(otherNum)) {
-                    permutationRule[i] = otherNum
-                    success = true
-                }
-                j++
-            }
-        }
-        var j = 0
-        while (!success && j < numberOfSymbols) {
-            if (!permutationRule.containsValue(j)) {
-                permutationRule[i] = j
-                break
-            }
-            j++
-        }
-    }
-    return permutationRule
+    check(numberOfSymbols >= 4)
+    val symbols = (1..numberOfSymbols).toList()
+    val minChanged = ceil(0.9 * numberOfSymbols).toInt()
+
+    var permutation: List<Int>
+    do {
+        permutation = symbols.shuffled(Transformer.random)
+        val changed = symbols.indices.count { symbols[it] != permutation[it] }
+    } while (changed < minChanged)
+
+    return symbols.zip(permutation).toMap()
 }
 
 

@@ -1,6 +1,5 @@
-package de.sudoq.model.solverGenerator.utils
+package de.sudoq.model.testutils
 
-import de.sudoq.model.persistence.IRepo
 import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
@@ -10,11 +9,7 @@ import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
 import java.io.File
 import java.nio.file.Path
 
-open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku> {
-
-    override fun create(): Sudoku {
-        TODO("Not yet implemented")
-    }
+open class PrettySudokuRepo(val typeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4Tests()) {
 
     fun read(path: Path, complexity: Complexity): Sudoku {
         val ls = loadAndClean(path)
@@ -36,8 +31,8 @@ open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku>
     }
 
     protected fun loadAndClean(relPath: Path): List<List<String>> {
-        val f =  getSudokuFile(relPath)
-        val ls: List<List<String>> = f.readLines()
+        val lines = getSudokuLines(relPath)
+        val ls: List<List<String>> = lines
             .map {
                 it.replace("|", "")
                 .replace("-", "")
@@ -51,9 +46,17 @@ open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku>
         return ls
     }
 
-    open protected fun getSudokuFile(path: Path): File {
+    open protected fun getSudokuLines(path: Path): List<String> {
+        val resourcePath = path.toString().replace('\\', '/')
+        val inputStream = javaClass.classLoader.getResourceAsStream(resourcePath)
+            ?: throw IllegalArgumentException("Resource not found: $resourcePath")
+        return inputStream.bufferedReader().use { it.readLines() }
+    }
+
+    protected open fun getSudokuFile(path: Path): File {
         val classLoader = javaClass.classLoader
         return File(classLoader.getResource(path.toString())!!.file)
+            .also { require(it.exists()) }
     }
 
     protected fun parseSudoku(id:Int, type: SudokuType, complexity: Complexity, ss: List<List<String>>): Sudoku {
@@ -86,7 +89,7 @@ open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku>
                     .also {
                         s.forEach { c ->
                         if (c in "¹²³⁴⁵⁶⁷⁸⁹")
-                            it.toggleNote(c - '¹')
+                            it.toggleNote(c.superscriptToInt())
                     }
                 }
             }
@@ -98,24 +101,5 @@ open class PrettySudokuRepo2(val typeRepo: SudokuTypeRepo4Tests) : IRepo<Sudoku>
     protected fun parseValue(s: String) :Int {
         return s.toInt() - 1
     }
-
-
-
-    override fun update(t: Sudoku): Sudoku {
-        TODO("Not yet implemented")
-    }
-
-    override fun delete(id: Int) {
-        TODO("Not yet implemented")
-    }
-
-    override fun ids(): List<Int> {
-        TODO("Not yet implemented")
-    }
-
-    override fun read(id: Int): Sudoku {
-        TODO("Not yet implemented")
-    }
-
 
 }

@@ -117,6 +117,7 @@ tasks.register("localSignedRelease") {
 
 dependencies {
     implementation(project(":sudoqmodel"))
+    testImplementation(testFixtures(project(":sudoqmodel")))
     implementation(libs.material)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.core.splashscreen)

@@ -3,6 +3,7 @@ package de.sudoq.model.solverGenerator.solution
 import de.sudoq.model.actionTree.Action
 import de.sudoq.model.actionTree.SolveActionFactory
 import de.sudoq.model.solvingAssistant.HintTypes
+import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Constraint
 import de.sudoq.model.sudoku.IntermediateSudoku
 import de.sudoq.model.sudoku.Position
@@ -18,7 +19,7 @@ class LastDigitDerivation(
     val constraintShape: Utils.ConstraintShape
         get() = getGroupShape(constraint)
 
-    override fun getActionList(sudoku: IntermediateSudoku): List<Action> {
+    override fun getActionList(sudoku: IntermediateSudoku<Cell>): List<Action> {
         val af = SolveActionFactory()
         return listOf(af.createAction(solution, sudoku.getCell(emptyPosition)))
     }

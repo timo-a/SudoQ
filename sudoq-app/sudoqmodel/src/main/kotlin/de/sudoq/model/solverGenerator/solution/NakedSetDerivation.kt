@@ -5,6 +5,7 @@ import de.sudoq.model.actionTree.NoteActionFactory
 import de.sudoq.model.solvingAssistant.HintTypes
 import de.sudoq.model.sudoku.CandidateSet
 import de.sudoq.model.sudoku.CandidateSet.Companion.fromBitSet
+import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Constraint
 import de.sudoq.model.sudoku.IntermediateSudoku
 import java.util.Stack
@@ -39,7 +40,7 @@ class NakedSetDerivation(technique: HintTypes) : SolveDerivation(technique) {
         get() = externalCells
 
     /* creates a list of actions in case the user want the app to execute the hints */
-    override fun getActionList(sudoku: IntermediateSudoku): List<Action> {
+    override fun getActionList(sudoku: IntermediateSudoku<Cell>): List<Action> {
         val actionlist: MutableList<Action> = ArrayList()
         val af = NoteActionFactory()
         for (df in externalCells) for (note in fromBitSet(df.relevantCandidates).setBits) actionlist.add(
