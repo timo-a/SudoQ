@@ -8,7 +8,6 @@ import de.sudoq.model.solvingAssistant.HintTypes
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Utils.classifyGroup
 import de.sudoq.model.sudoku.Utils.positionToRealWorld
-import java.util.AbstractList
 import java.util.BitSet
 import java.util.Vector
 
@@ -62,8 +61,7 @@ class LastDigitHelper(sudoku: SolverSudoku, complexity: Int) : SolveHelper(sudok
                 for (p in remaining) otherSolutions.add(sudoku.getCell(p!!).currentValue)
 
                 //make list with all possible values
-                val possibleSolutions: MutableList<Int> =
-                    ArrayList(sudoku.sudokuType.symbolIterator as AbstractList<Int>)
+                val possibleSolutions: MutableList<Int> = sudoku.sudokuType.symbolIterator.toMutableList()
 
                 /* cut away all other solutions */possibleSolutions.removeAll(otherSolutions)
                 if (possibleSolutions.size == 1) {
