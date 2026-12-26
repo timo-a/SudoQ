@@ -1,5 +1,8 @@
 package de.sudoq.model.solverGenerator.FastSolver;
 
+import static de.sudoq.model.sudoku.CellMapperKt.map;
+import static de.sudoq.model.sudoku.CellMapperKt.mapToOptional;
+
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
@@ -28,7 +31,7 @@ class SudokuTest {
     void solveSudoku() {
         Path sudokuPath = Paths.get("sudokus/9_lockedCandidates_1.pretty");
         Sudoku s_ = sudokuRepo.read(sudokuPath, Complexity.easy);
-        SudokuUnderConstruction s = new SudokuUnderConstruction(-1, s_.getSudokuType(), s_.getComplexity(), s_.getCells());
+        SudokuUnderConstruction s = new SudokuUnderConstruction(-1, s_.getSudokuType(), s_.getComplexity(), mapToOptional(s_.getCells()));
         System.out.println(s);
         FastSolver fs = FastSolverFactory.getSolver(s_);
 
@@ -44,7 +47,7 @@ class SudokuTest {
             }
 			SudokuUnderConstruction sudoku = sub.build();
             for (Position p: GenerationAlgo.getPositions(sudoku)) {
-                Cell f = sudoku.getCell(p);
+                Cell f = map(sudoku.getCell(p));
                 f.setCurrentValue(f.getSolution());
             }
 			System.out.println(sudoku );
