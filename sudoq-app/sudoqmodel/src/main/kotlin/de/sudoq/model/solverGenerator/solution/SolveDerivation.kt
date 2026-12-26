@@ -2,6 +2,7 @@ package de.sudoq.model.solverGenerator.solution
 
 import de.sudoq.model.actionTree.Action
 import de.sudoq.model.solvingAssistant.HintTypes
+import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.IntermediateSudoku
 
 /**
@@ -81,7 +82,7 @@ open class SolveDerivation constructor(var type: HintTypes?) {
         return hasActionListCapability
     }
 
-    open fun getActionList(sudoku: IntermediateSudoku): List<Action> {
+    open fun getActionList(sudoku: IntermediateSudoku<Cell>): List<Action> {
         return ArrayList()
     }
 

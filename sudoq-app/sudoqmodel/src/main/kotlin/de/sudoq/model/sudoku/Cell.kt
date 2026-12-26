@@ -8,7 +8,7 @@
 package de.sudoq.model.sudoku
 
 import de.sudoq.model.ObservableModelImpl
-import java.util.*
+import java.util.BitSet
 
 /**
  * A Cell describes an atomic unit in a sudoku board. It holds information about the current value,
@@ -16,7 +16,7 @@ import java.util.*
  * und notes can be observed.
  */
 class Cell(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
-    ObservableModelImpl<Cell>(), Cloneable {
+    ICell, ObservableModelImpl<Cell>(), Cloneable {
 
     /** A unique number identifying the cell in the scope of the sudoku */
     val id: Int

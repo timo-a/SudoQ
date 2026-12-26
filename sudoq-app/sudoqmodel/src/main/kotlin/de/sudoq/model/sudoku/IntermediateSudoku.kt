@@ -2,14 +2,14 @@ package de.sudoq.model.sudoku
 
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 
-open class IntermediateSudoku(
+abstract class IntermediateSudoku<T: ICell>(
     type: SudokuType,
-    cells: HashMap<Position, Cell>, //todo why isn't this a [PositionMap]?)
+    cells: HashMap<Position, T>, //todo why isn't this a [PositionMap]?)
     protected val cellPositions: MutableMap<Int, Position>
-): AbstractSudoku<Cell>(type) {
+): AbstractSudoku<T>(type) {
 
     /** Eine Map, welche jeder Position des Sudokus ein Feld zuweist */
-    var cells: HashMap<Position, Cell> = cells
+    var cells: HashMap<Position, T> = cells
         private set
 
     constructor(type: SudokuType) : this(type, PositionMap.Builder<Int>(type.size).build(), setOf())
@@ -31,15 +31,16 @@ open class IntermediateSudoku(
             cells[position] = when {
                 solution != null -> {
                     val editable = position !in setValues
-                    Cell(editable, solution, cellIdCounter, type.numberOfSymbols)
+                    createCell(cellIdCounter, type.numberOfSymbols, editable, solution)
                 }
-                else -> {
-                    Cell(cellIdCounter, type.numberOfSymbols)
-                }
+                else -> createEmptyCell(cellIdCounter, type.numberOfSymbols)
             }
             cellPositions[cellIdCounter++] = position
         }
     }
+
+    abstract fun createCell(id: Int, numberOfSymbols: Int, editable: Boolean, solution: Int): T
+    abstract fun createEmptyCell(id: Int, numberOfSymbols: Int): T
 
     /**
      * Returns the [Cell] at the specified [Position].
@@ -48,7 +49,7 @@ open class IntermediateSudoku(
      * @return Cell at the [Position]
      * @throws IllegalArgumentException if the position is not mapped to a [Cell].
      */
-    fun getCell(position: Position): Cell {
+    fun getCell(position: Position): T {
         return requireNotNull(cells[position])
     }
 
@@ -58,7 +59,7 @@ open class IntermediateSudoku(
      * @param id ID of the [Cell] to return
      * @return the [Cell] at the specified id
      */
-    fun getCell(id: Int): Cell {
+    fun getCell(id: Int): T {
         val p = cellPositions.getValue(id)
         return getCell(p)
     }

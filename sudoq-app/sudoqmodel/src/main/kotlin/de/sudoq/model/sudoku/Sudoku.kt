@@ -24,7 +24,7 @@ open class Sudoku private constructor(
     cellPositions: MutableMap<Int, Position>,
     complexity: Complexity
 ) : Iterable<Cell>,
-    IntermediateSudoku(type, cells, cellPositions),
+    IntermediateSudoku<Cell>(type, cells, cellPositions),
     ReadableCells {
 
 
@@ -77,6 +77,11 @@ open class Sudoku private constructor(
         this.transformCount = transformCount
         cells.forEach { (pos, c) -> cellPositions[c.id] = pos }
     }
+
+    override fun createCell(id: Int, numberOfSymbols: Int, editable: Boolean, solution: Int): Cell = Cell(editable, solution, id, numberOfSymbols)
+
+    override fun createEmptyCell(id: Int, numberOfSymbols: Int): Cell = Cell(id, numberOfSymbols)
+
 
     /** increases transform count by one */
     fun increaseTransformCount() {

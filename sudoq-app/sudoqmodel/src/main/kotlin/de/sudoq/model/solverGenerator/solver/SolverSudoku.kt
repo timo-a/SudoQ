@@ -17,7 +17,7 @@ import java.util.Stack
 /**
  * Eine für den Lösungsalgorithmus optimierte und erweiterte Sudoku Klasse
  */
-class SolverSudoku : Iterable<Cell>, IntermediateSudoku, ReadableCells {
+class SolverSudoku : Iterable<Cell>, IntermediateSudoku<Cell>, ReadableCells {
 
     var complexity: Complexity? //todo is it ever used?
 
@@ -394,6 +394,18 @@ class SolverSudoku : Iterable<Cell>, IntermediateSudoku, ReadableCells {
     override fun getCurrentValue(pos: Position): Int = getCell(pos).currentValue
 
     override fun isSolved(pos: Position): Boolean = getCell(pos).isSolved
+
+    override fun createCell(
+        id: Int,
+        numberOfSymbols: Int,
+        editable: Boolean,
+        solution: Int
+    ): Cell = Cell(editable, solution, id, numberOfSymbols)
+
+    override fun createEmptyCell(
+        id: Int,
+        numberOfSymbols: Int
+    ): Cell = Cell(id, numberOfSymbols)
 
     override fun iterator(): Iterator<Cell> {
         return cells.values.iterator()
