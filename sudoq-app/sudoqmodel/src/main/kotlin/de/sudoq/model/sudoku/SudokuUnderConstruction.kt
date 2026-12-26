@@ -21,9 +21,9 @@ import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 open class SudokuUnderConstruction private constructor(
     val id: Int = 0,
     type: SudokuType,
-    val cells: HashMap<Position, Cell>, //todo extend PositionMap into something mutable?
+    val cells: HashMap<Position, CellWithOptionalSolution>, //todo extend PositionMap into something mutable?
     private val cellPositions: MutableMap<Int, Position>
-): Iterable<Cell>, AbstractSudoku<Cell>(type) {
+): Iterable<CellWithOptionalSolution>, AbstractSudoku<CellWithOptionalSolution>(type) {
 
     /** The Complexity of this Sudoku */
     var complexity: Complexity? = null
@@ -45,10 +45,10 @@ open class SudokuUnderConstruction private constructor(
             cells[position] = when {
                 solution != null -> {
                     val editable = position !in setValues
-                    Cell(editable, solution, cellIdCounter, type.numberOfSymbols)
+                    CellWithOptionalSolution(editable, solution, cellIdCounter, type.numberOfSymbols)
                 }
                 else -> {
-                    Cell(cellIdCounter, type.numberOfSymbols)
+                    CellWithOptionalSolution(cellIdCounter, type.numberOfSymbols)
                 }
             }
             cellPositions[cellIdCounter++] = position
@@ -60,8 +60,8 @@ open class SudokuUnderConstruction private constructor(
         id: Int,
         sudokuType: SudokuType,
         complexity: Complexity,
-        cells: HashMap<Position, Cell>
-    ) : this(id, sudokuType, cells, HashMap()) {
+        cells: HashMap<Position, CellWithOptionalSolution>
+    ) : this(id, sudokuType, cells, HashMap<Int, Position>()) {
         this.complexity = complexity
         cells.forEach { (pos, c) -> cellPositions[c.id] = pos }
     }
@@ -73,7 +73,7 @@ open class SudokuUnderConstruction private constructor(
      * @return Cell at the [Position]
      * @throws IllegalArgumentException if the position is not mapped to a [Cell].
      */
-    fun getCell(position: Position): Cell {
+    fun getCell(position: Position): CellWithOptionalSolution {
         return requireNotNull(cells[position])
     }
 
@@ -83,20 +83,20 @@ open class SudokuUnderConstruction private constructor(
      * @param id ID of the [Cell] to return
      * @return the [Cell] at the specified id
      */
-    fun getCell(id: Int): Cell {
+    fun getCell(id: Int): CellWithOptionalSolution {
         val p = cellPositions.getValue(id)
         return getCell(p)
     }
 
     /**
-     * Maps the [Position] to the [Cell]
+     * Maps the [Position] to the [CellWithOptionalSolution]
      * if cell is null nothing happens
      *
      *
-     * @param cell the new [Cell]
+     * @param cell the new [CellWithOptionalSolution]
      * @param position the [Position] for the new Cell
      */
-    fun setCell(cell: Cell, position: Position) {
+    fun setCell(cell: CellWithOptionalSolution, position: Position) {
         cells[position] = cell
         cellPositions[cell.id] = position
     }
@@ -119,7 +119,7 @@ open class SudokuUnderConstruction private constructor(
     fun hasCell(pos: Position): Boolean = cells[pos] != null
 
     /**
-     * Returns the [Position] of the [Cell] if the given id.
+     * Returns the [Position] of the [CellWithOptionalSolution] if the given id.
      * If there is no such position, an IllegalArgumentException is thrown.
      *
      * @param id ID of the Cell of the Position to return
@@ -130,11 +130,11 @@ open class SudokuUnderConstruction private constructor(
     }
 
     /**
-     * Returns an [Iterator] over the [Cell]s.
+     * Returns an [Iterator] over the [CellWithOptionalSolution]s.
      *
-     * @return An [Iterator] over the [Cell]s
+     * @return An [Iterator] over the [CellWithOptionalSolution]s
      */
-    override fun iterator(): Iterator<Cell> {
+    override fun iterator(): Iterator<CellWithOptionalSolution> {
         return cells.values.iterator()
     }
 
@@ -146,7 +146,7 @@ open class SudokuUnderConstruction private constructor(
      */
     open val isFinished: Boolean
         get() {
-            return cells.values.all(Cell::isSolvedCorrect)
+            return cells.values.all(CellWithOptionalSolution::isSolvedCorrect)
         }
 
     /**
@@ -169,7 +169,7 @@ open class SudokuUnderConstruction private constructor(
     }
 
     /**
-     * Checks if this [SudokuUnderConstruction] has errors, i.e. if there is a [Cell] where the value is not the
+     * Checks if this [SudokuUnderConstruction] has errors, i.e. if there is a [CellWithOptionalSolution] where the value is not the
      * correct solution.
      *
      * @return true, if there are incorrectly solved cells, false otherwise
@@ -210,7 +210,7 @@ open class SudokuUnderConstruction private constructor(
         return Sudoku(-1, -1,
             this.sudokuType,
             this.complexity!!,
-            this.cells)
+            HashMap(this.cells.mapValues { map(it.value) }))
     }
 
 }
