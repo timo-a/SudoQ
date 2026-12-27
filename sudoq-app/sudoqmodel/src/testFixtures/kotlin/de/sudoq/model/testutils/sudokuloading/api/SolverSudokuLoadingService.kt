@@ -3,6 +3,7 @@ package de.sudoq.model.testutils.sudokuloading.api
 import de.sudoq.model.solverGenerator.solver.SolverSudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.testutils.sudokuloading.impl.PrettySudoku16Repo
+import de.sudoq.model.testutils.sudokuloading.impl.PrettySudoku9Repo
 import java.nio.file.Path
 
 class SolverSudokuLoadingService {
@@ -10,6 +11,8 @@ class SolverSudokuLoadingService {
     private val PRETTY_FILENAME_REGEX = Regex("""^(16|9|x)_.*_(\d+)\.pretty$""")
 
     private val type16x16Repo = PrettySudoku16Repo()
+
+    private val type9x9Repo = PrettySudoku9Repo()
 
     fun readSolverSudoku(path: Path, complexity: Complexity): SolverSudoku {
         val filename = path.fileName.toString()
@@ -19,7 +22,7 @@ class SolverSudokuLoadingService {
 
         val (typeToken, numberToken) = matchResult.destructured
         return when (typeToken) {
-            "9" -> TODO("implement")
+            "9" -> type9x9Repo.readSolverSudoku(path, complexity)
             "16" -> type16x16Repo.readSolverSudoku(path, complexity)
             "x" -> TODO("implement")
             else -> {
