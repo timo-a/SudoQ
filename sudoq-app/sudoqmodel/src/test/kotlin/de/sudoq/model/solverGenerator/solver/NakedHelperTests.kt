@@ -35,14 +35,15 @@ internal class NakedHelperTests {
 
     @Test
     fun NakedSingleTest() {
-        val pattern = ("¹²³⁴ ¹²³⁴  ¹²³⁴ ¹ \n"
-                + "1    2     3    4 \n"
+        val pattern = """
+            ¹²³⁴ ¹²³⁴ | ¹²³⁴ ¹
+            1    2    | 3    4
+            ----------+-------
+            1    2    | 3    4
+            1    2    | 3    4
+        """.trimIndent()
 
-                + "1    2     3    4 \n"
-                + "1    2     3    4 \n")
-
-        val s = SudokuMockUps.stringToSudoku(SudokuTypes.standard4x4, pattern)
-        val ss = SolverSudoku(s, SolverSudoku.Initialization.USE_EXISTING)
+        val ss = sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard4x4)
         val nh = NakedHelper(ss, 1, 0)
         nh.update(true) `should be` true
     }

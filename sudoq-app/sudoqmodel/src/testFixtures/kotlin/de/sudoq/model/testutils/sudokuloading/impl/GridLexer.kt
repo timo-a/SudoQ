@@ -48,7 +48,7 @@ class GridLexer {
         validateSeparatorLines(separatorLines, dataLines)
 
         // Separate data lines into block rows
-        val blockRowSegments = partitionDataLinesIntoBlockRows(lines, dataLines, blockSize)
+        val blockRowSegments = partitionDataLinesIntoBlockRows(lines)
         require(blockRowSegments.size == blockSize) {
             "Expected $blockSize block rows, but found ${blockRowSegments.size}"
         }
@@ -75,7 +75,7 @@ class GridLexer {
     }
 
     private fun validateSeparatorLines(separatorLines: List<String>, dataLines: List<String>) {
-        require(separatorLines.isNotEmpty())
+        require(separatorLines.isNotEmpty()) { "Separator lines containing '-' and '+' are required" }
 
         val firstSeparator = separatorLines.first()
         require(separatorLines.all { it == firstSeparator }) {
@@ -102,20 +102,8 @@ class GridLexer {
     }
 
     private fun partitionDataLinesIntoBlockRows(
-        allLines: List<String>,
-        dataLines: List<String>,
-        blockSize: Int
+        allLines: List<String>
     ): List<List<String>> {
-        val hasSeparatorLines = allLines.any { isSeparatorLine(it) }
-
-        if (!hasSeparatorLines) {
-            require(dataLines.size % blockSize == 0) {
-                "Total data lines (${dataLines.size}) is not divisible by block size $blockSize"
-            }
-            val chunkSize = dataLines.size / blockSize
-            return dataLines.chunked(chunkSize)
-        }
-
         val nonBlankLines = allLines.filter { it.isNotBlank() }
         return nonBlankLines.splitBy { isSeparatorLine(it) }
     }
@@ -171,8 +159,9 @@ class GridLexer {
         val isValid = firstChar == '.'
                 || firstChar in '1'..'9'
                 || firstChar in 'A'..'G'
+                || firstChar in "¹²³⁴⁵⁶⁷⁸⁹"
         require(isValid) {
-            "Cell '$cell' must start with '.' or a character in [1-9,A-G], but started with '$firstChar'"
+            "Cell '$cell' must start with '.', [1-9,A-G], or superscript, but started with '$firstChar'"
         }
     }
 }

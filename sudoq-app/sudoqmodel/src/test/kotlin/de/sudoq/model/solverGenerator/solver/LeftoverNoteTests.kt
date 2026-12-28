@@ -20,9 +20,12 @@ import java.nio.file.Paths
  * Created by timo on 17.03.17.
  */
 internal class LeftoverNoteTests {
+
+    private val sudokuLoadingService = SolverSudokuLoadingService()
+
     @Test
     fun illegalArgumentComplexity() {
-        val solverSudoku = SolverSudokuLoadingService().readSolverSudoku(
+        val solverSudoku = sudokuLoadingService.readSolverSudoku(
             Paths.get("persistence/solversudoku/9_empty_1.pretty"),
             Complexity.easy
         )
@@ -33,14 +36,15 @@ internal class LeftoverNoteTests {
     @Test
     fun LeftoverTest() {
         //GIVEN
-        val pattern = ("¹²³⁴ .     .   . \n"
-                + ".    .     .   . \n"
+        val pattern = """
+            ¹²³⁴ . | . .
+            .    . | . .
+            -------+----
+            .    . | . .
+            1    . | . .
+        """.trimIndent()
 
-                + ".    .     .   . \n"
-                + "1    .     .   . \n")
-
-        val s = SudokuMockUps.stringToSudoku(SudokuTypes.standard4x4, pattern)
-        val ss = SolverSudoku(s, SolverSudoku.Initialization.USE_EXISTING)
+        val ss = sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard4x4)
         val loh = LeftoverNoteHelper(ss, 0)
 
         //WHEN
