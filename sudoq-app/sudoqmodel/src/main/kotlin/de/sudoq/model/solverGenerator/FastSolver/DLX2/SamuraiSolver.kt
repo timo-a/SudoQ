@@ -1,23 +1,16 @@
 package de.sudoq.model.solverGenerator.FastSolver.DLX2
 
 import de.sudoq.model.solverGenerator.FastSolver.FastSolver
+import de.sudoq.model.solverGenerator.solver.SolverSudoku
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.PositionMap
-import de.sudoq.model.sudoku.Sudoku
 
-class SamuraiSolver(s: Sudoku) : FastSolver {
-    var array: Array<IntArray>?
+class SamuraiSolver(var s: SolverSudoku) : FastSolver {
+    var array: Array<IntArray>? = toArray(s)
     var calculationDone: Boolean = false
     private var samurai: Samurai = Samurai()
-    var s: Sudoku
 
-    init {
-        /* transform sudoku into array or 1-9 for symbols and 0 both for unknown and no cell */
-        array = toArray(s)
-        this.s = s
-    }
-
-    private fun toArray(s: Sudoku): Array<IntArray> {
+    private fun toArray(s: SolverSudoku): Array<IntArray> {
         val a = Array(21) { IntArray(21) }
         for (pos in s.sudokuType.validPositions) {
             val f = s.getCell(pos)
