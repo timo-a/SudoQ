@@ -24,9 +24,15 @@ import java.nio.file.Paths
 import java.util.BitSet
 
 internal class HelperTests {
+
+    private val sudokuLoadingService = SolverSudokuLoadingService()
+
     @Test
     fun xWing() {
-        val sudoku = SolverSudoku(SudokuMockUps.xWing)
+        val sudoku = sudokuLoadingService.readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_xwing_1.pretty"),
+            Complexity.arbitrary
+        )
 
         val helper: SolveHelper = XWingHelper(sudoku, sudoku.complexityValue)
 
@@ -53,7 +59,10 @@ internal class HelperTests {
     /* test if xwing is really the first helper that can be applied */
     @Test
     fun xWing2() {
-        val sudoku = SolverSudoku(SudokuMockUps.xWing)
+        val sudoku = sudokuLoadingService.readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_xwing_1.pretty"),
+            Complexity.arbitrary
+        )
 
         val helperList: List<SolveHelper> = listOf(
             LastDigitHelper(sudoku, 1),

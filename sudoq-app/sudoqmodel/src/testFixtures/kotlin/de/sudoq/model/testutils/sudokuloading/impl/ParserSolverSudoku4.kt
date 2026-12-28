@@ -37,6 +37,7 @@ class ParserSolverSudoku4 {
     private fun parseCell(cell: String, position: Position): CellWithOptionalSolution {
         val value = cell.trimEnd()
         require(value.isNotBlank()) { "Error parsing $position: Cell must not be empty." }
+        require(value.length <= 4) { "Error parsing $position: Cell must not be longer than 4 chars." }
 
         fun createCell(editable: Boolean, solution: Int): CellWithOptionalSolution =
             CellWithOptionalSolution(
@@ -46,36 +47,48 @@ class ParserSolverSudoku4 {
                 numberOfValues = 4
             )
 
-        val notes = value.filter { it in "¹²³⁴" }
-        val mainPart = value.filterNot { it in "¹²³⁴" }
-
         val c = when {
-            mainPart == "." || mainPart.isEmpty() -> createCell(
+            //solution unknown, no notes
+            value == "." -> createCell(
                 editable = true,
                 solution = CellWithOptionalSolution.EMPTYVAL
             )
 
-            mainPart.last() in '1'..'4' && (mainPart.length == 1 || mainPart.first() == '.') -> createCell(
-                editable = mainPart.first() == '.',
-                solution = mainPart.last().digitToInt() - 1
+            //solution unknown, only notes
+            value.all { c -> c in "¹²³⁴" } -> {
+                val cell = createCell(
+                    editable = true,
+                    solution = CellWithOptionalSolution.EMPTYVAL
+                )
+                value.forEach { cell.toggleNote(noteSymbolToIndex(it)) }
+                cell
+            }
+
+            //solution known and filled in
+            value in "1".."4" -> createCell(
+                editable = false,
+                solution = value.first().digitToInt() - 1
+            )
+
+            //solution known, but not filled in
+            value.length == 2 && value.first() == '.' && value.last() in '1'..'4' -> createCell(
+                editable = value.first() == '.',
+                solution = value.last().digitToInt() - 1
             )
 
             else -> throw IllegalArgumentException("Error parsing $position: Invalid cell string: $cell")
         }
 
-        for (ch in notes) {
-            val noteIndex = when (ch) {
-                '¹' -> 0
-                '²' -> 1
-                '³' -> 2
-                '⁴' -> 3
-                else -> -1
-            }
-            if (noteIndex >= 0) {
-                c.toggleNote(noteIndex)
-            }
-        }
-
         return c
+    }
+
+    fun noteSymbolToIndex(c : Char) : Int {
+        return when (c) {
+            '¹' -> 0
+            '²' -> 1
+            '³' -> 2
+            '⁴' -> 3
+            else -> throw IllegalStateException()
+        }
     }
 }

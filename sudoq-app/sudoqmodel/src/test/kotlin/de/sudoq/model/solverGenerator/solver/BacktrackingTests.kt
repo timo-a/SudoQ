@@ -44,6 +44,7 @@ internal class BacktrackingTests {
     @Test
     fun updateOne() {
         val sudoku = emptySudoku9x9()
+        sudoku.resetCandidates()
         val back = Backtracking(sudoku, 10)
 
         sudoku.getCurrentCandidates(Position[1, 3]).clear(2, 8)
