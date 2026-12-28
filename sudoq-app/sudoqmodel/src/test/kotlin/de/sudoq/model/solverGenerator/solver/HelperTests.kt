@@ -13,12 +13,14 @@ import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
 import org.amshove.kluent.`should not be empty`
 import org.amshove.kluent.`should throw`
 import org.junit.jupiter.api.Test
+import java.nio.file.Paths
 import java.util.BitSet
 
 internal class HelperTests {
@@ -95,7 +97,10 @@ internal class HelperTests {
 
     @Test
     fun nakedInvalidCandidateLists() {
-        val sudoku = SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
+        val sudoku = SolverSudokuLoadingService().readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_empty_1.pretty"),
+            Complexity.easy
+        )
         for (p in sudoku.positions) {
             sudoku.getCurrentCandidates(p).clear()
         }

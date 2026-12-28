@@ -3,14 +3,15 @@ package de.sudoq.model.solverGenerator.solver
 import de.sudoq.model.solverGenerator.solver.helper.HiddenHelper
 import de.sudoq.model.solverGenerator.solver.helper.SubsetHelper
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
-import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
+import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
 import org.junit.jupiter.api.Test
+import java.nio.file.Paths
 
-class SubsetHelperTests : HiddenHelper(SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy)), 4, 0) {
+class SubsetHelperTests : HiddenHelper(emptySudoku9x9(), 4, 0) {
     @Test
     fun testGetNextSubset() {
         for (i in intArrayOf(0, 1, 2, 3, 5, 7)) constraintSet.set(i)
@@ -33,24 +34,20 @@ class SubsetHelperTests : HiddenHelper(SolverSudoku(Sudoku(TypeBuilder.get99(), 
 
     @Test
     fun hiddenUpdateOne() {
-        val sudoku = SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
-        setVal(sudoku, 1, 1, 1)
-        setVal(sudoku, 3, 1, 3)
-        setVal(sudoku, 4, 1, 4)
-        setVal(sudoku, 5, 1, 5)
-        setVal(sudoku, 6, 1, 6)
-        setVal(sudoku, 7, 1, 7)
-        setVal(sudoku, 8, 1, 8)
-        setVal(sudoku, 1, 2, 4)
-        setVal(sudoku, 3, 2, 5)
-        setVal(sudoku, 4, 2, 6)
-        setVal(sudoku, 5, 2, 7)
-        setVal(sudoku, 6, 2, 8)
-        setVal(sudoku, 7, 2, 1)
-        setVal(sudoku, 8, 2, 3)
-        setVal(sudoku, 2, 3, 6)
-
-        sudoku.resetCandidates()
+        val pattern = """
+            1 . 3 | 4 5 6 | 7 8 .
+            4 . 5 | 6 7 8 | 1 3 .
+            . 6 . | . . . | . . .
+            ------+-------+------
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            ------+-------+------
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+        """.trimIndent()
+        val sudoku = sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard9x9, Complexity.easy).apply { resetCandidates() }
 
         val helper: SubsetHelper = HiddenHelper(sudoku, 2, 22)
         helper.complexityScore `should be equal to` 22
@@ -79,20 +76,20 @@ class SubsetHelperTests : HiddenHelper(SolverSudoku(Sudoku(TypeBuilder.get99(), 
 
     @Test
     fun hiddenUpdateAll() {
-        val sudoku = SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
-        for (i in intArrayOf(1, 3, 4, 5, 6, 7, 8)) setVal(sudoku, i, 1, i)
-
-        setVal(sudoku, 1, 2, 4)
-        setVal(sudoku, 3, 2, 5)
-        setVal(sudoku, 4, 2, 6)
-        setVal(sudoku, 5, 2, 7)
-        setVal(sudoku, 6, 2, 8)
-        setVal(sudoku, 7, 2, 1)
-        setVal(sudoku, 8, 2, 3)
-
-        setVal(sudoku, 2, 3, 6)
-
-        sudoku.resetCandidates()
+        val pattern = """
+            1 . 3 | 4 5 6 | 7 8 .
+            4 . 5 | 6 7 8 | 1 3 .
+            . 6 . | . . . | . . .
+            ------+-------+------
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            ------+-------+------
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+        """.trimIndent()
+        val sudoku = sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard9x9, Complexity.easy).apply { resetCandidates() }
 
         val helper: SubsetHelper = HiddenHelper(sudoku, 2, 22)
         helper.complexityScore `should be equal to` 22
@@ -118,16 +115,12 @@ class SubsetHelperTests : HiddenHelper(SolverSudoku(Sudoku(TypeBuilder.get99(), 
     }
 
     companion object {
-        /**
-         *
-         * @param s
-         * @param x number of column starting with 1
-         * @param y number of row starting with 1
-         * @param val value starting with 1
-         */
-        fun setVal(s: SolverSudoku, x: Int, y: Int, `val`: Int) {
-            s.getCell(Position[x - 1, y - 1]).setCurrentValueBypassEditableCheck(`val` - 1)
-        }
+        private val sudokuLoadingService = SolverSudokuLoadingService()
+
+        private fun emptySudoku9x9(): SolverSudoku = sudokuLoadingService.readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_empty_1.pretty"),
+            Complexity.easy
+        )
 
         fun getCardinality(s: SolverSudoku, x: Int, y: Int): Int {
             return s.getCurrentCandidates(Position[x, y]).cardinality()

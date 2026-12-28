@@ -1,15 +1,16 @@
 package de.sudoq.model.solverGenerator.solver
 
+import de.sudoq.model.sudoku.CellWithOptionalSolution
 import de.sudoq.model.sudoku.Constraint
 import de.sudoq.model.sudoku.ConstraintType
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.Sudoku
+import de.sudoq.model.sudoku.PositionMap
 import de.sudoq.model.sudoku.SumConstraintBehavior
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.ComplexityConstraintBuilder
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
-import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
@@ -18,19 +19,27 @@ import org.amshove.kluent.`should not be equal to`
 import org.amshove.kluent.`should throw`
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.nio.file.Paths
 
 internal class SolverSudokuTests {
+    private val sudokuLoadingService = SolverSudokuLoadingService()
+
     lateinit var sudoku: SolverSudoku
+
+    private fun emptySudoku9x9(): SolverSudoku = sudokuLoadingService.readSolverSudoku(
+        Paths.get("persistence/solversudoku/9_empty_1.pretty"),
+        Complexity.easy
+    )
 
     @BeforeEach
     fun before() {
-        sudoku = SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
+        sudoku = emptySudoku9x9()
     }
 
     @Test
     fun killBranchWhenThereAreNone() {
         //GIVEN
-        val sudoku = SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
+        val sudoku = emptySudoku9x9()
         //WHEN
         invoking { sudoku.killCurrentBranch() } `should throw` IllegalArgumentException::class
     }
@@ -38,11 +47,11 @@ internal class SolverSudokuTests {
     @Test
     fun killBranchShouldRemoveTheGuess() {
         //GIVEN
-        val s = Sudoku(TypeBuilder.get99(), Complexity.easy)
+        val sudoku = emptySudoku9x9()
         val p = Position[5, 7]
-        s.getCell(p).toggleNote(2)
-        s.getCell(p).toggleNote(3)
-        val sudoku = SolverSudoku(s, SolverSudoku.Initialization.USE_EXISTING)
+        sudoku.getCurrentCandidates(p).clear()
+        sudoku.getCurrentCandidates(p).set(2)
+        sudoku.getCurrentCandidates(p).set(3)
 
         //WHEN
         sudoku.startNewBranch(p, 2)
@@ -57,14 +66,15 @@ internal class SolverSudokuTests {
     @Test
     fun killBranchShouldRemoveTheGuess2() {
         //GIVEN
-        val s = Sudoku(TypeBuilder.get99(), Complexity.easy)
+        val sudoku = emptySudoku9x9()
         val p1 = Position[5, 7]
-        s.getCell(p1).toggleNote(2)
-        s.getCell(p1).toggleNote(3)
+        sudoku.getCurrentCandidates(p1).clear()
+        sudoku.getCurrentCandidates(p1).set(2)
+        sudoku.getCurrentCandidates(p1).set(3)
         val p2 = Position[8, 4]
-        s.getCell(p2).toggleNote(4)
-        s.getCell(p2).toggleNote(5)
-        val sudoku = SolverSudoku(s, SolverSudoku.Initialization.USE_EXISTING)
+        sudoku.getCurrentCandidates(p2).clear()
+        sudoku.getCurrentCandidates(p2).set(4)
+        sudoku.getCurrentCandidates(p2).set(5)
 
         //WHEN
         sudoku.startNewBranch(p1, 2)
@@ -192,7 +202,7 @@ internal class SolverSudokuTests {
         )
 
         val type = SudokuType(
-            SudokuTypes.standard4x4,
+            SudokuTypes.standard4x4, //dummy value
             4,
             0f,
             Position[4, 4],
@@ -203,7 +213,14 @@ internal class SolverSudokuTests {
             ComplexityConstraintBuilder(HashMap())
         )
 
-        val sudoku = SolverSudoku(Sudoku(type, Complexity.easy))
+        val positionMap = PositionMap.Builder<CellWithOptionalSolution>(type.size)
+            .from(type.validPositions) { pos -> CellWithOptionalSolution(pos.x, 4) }
+        val sudoku = SolverSudoku(
+            type,
+            Complexity.easy,
+            positionMap,
+            SolverSudoku.Initialization.NEW_CANDIDATES
+        )
         sudoku.sudokuType.numberOfSymbols `should be equal to` 4
         sudoku.getCurrentCandidates(Position[0, 0]).cardinality() `should be equal to` 4
 

@@ -1,53 +1,23 @@
 package de.sudoq.model.solverGenerator.solver
 
-import de.sudoq.model.ports.persistence.ReadRepo
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.Sudoku
-import de.sudoq.model.sudoku.SudokuBuilderLegacy
 import de.sudoq.model.sudoku.complexity.Complexity
-import de.sudoq.model.sudoku.sudokuTypes.SudokuType
-import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
-import de.sudoq.model.testutils.sudokuloading.api.SudokuTypeRepo4Tests
+import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import org.amshove.kluent.`should be`
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import java.nio.file.Paths
 
 //import de.sudoq.external;
 internal class SolverRegressionTests {
-    private lateinit var sudoku: Sudoku
-    private lateinit var sudoku16x16: Sudoku
-    private lateinit var solver: Solver
-
-    @BeforeEach
-    fun before() {
-        val str: ReadRepo<SudokuType> = SudokuTypeRepo4Tests()
-
-
-        sudoku = SudokuBuilderLegacy(SudokuTypes.standard9x9, str)
-            .complexity(Complexity.arbitrary)
-            .build()
-        solver = Solver(sudoku)
-        sudoku16x16 = SudokuBuilderLegacy(SudokuTypes.standard16x16, str)
-            .complexity(Complexity.arbitrary)
-            .build()
-    }
-
+    private val sudokuLoadingService = SolverSudokuLoadingService()
 
     @Test
     fun regression1on9x9() {
-        val r2 = (". . 7 9 . 1 8 2 6 \n"
-                + "2 8 4 5 6 7 . . 3 \n"
-                + ". . 1 . . 8 7 . . \n"
-                + "6 . 3 7 . . 2 . . \n"
-                + ". . . . . . 3 6 4 \n"
-                + "4 . 9 . 3 . . . . \n"
-                + "7 9 . . . 3 . . . \n"
-                + "8 3 . 1 . . . . . \n"
-                + "1 4 5 . 7 . . 3 . \n")
-
-
-        val s = SudokuMockUps.stringTo9x9Sudoku(r2)
-        val solver = Solver(s)
+        val solverSudoku = sudokuLoadingService.readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_regression_1.pretty"),
+            Complexity.arbitrary
+        )
+        val solver = Solver(solverSudoku, Complexity.arbitrary)
 
         solver.solveAll(true, false, false)
         println(solver.solutions)
@@ -140,19 +110,11 @@ internal class SolverRegressionTests {
 
     @Test
     fun samurai1SubBoardA() {
-        val pattern = (". 7 . . . 2 0 . 8 "
-                + "5 0 . 8 . 3 7 . . "
-                + "3 8 6 . 0 . . . 5 "
-                + "2 4 3 . 1 . . . . "
-                + ". . . . . 5 . . 0 "
-                + ". . . . . . . . 2 "
-                + ". 3 . . 7 6 . . 4 "
-                + "7 2 4 . . 8 6 . . "
-                + "1 . . . . . . . . ")
-
-
-        val s = SudokuMockUps.stringTo9x9Sudoku(SudokuMockUps.increase9By1(pattern))
-        val solver = Solver(s)
+        val solverSudoku = sudokuLoadingService.readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_samurai1SubBoardA_1.pretty"),
+            Complexity.arbitrary
+        )
+        val solver = Solver(solverSudoku, Complexity.arbitrary)
         solver.solveAll(true, false, false) `should be` true
     }
 

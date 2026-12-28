@@ -7,13 +7,14 @@ import de.sudoq.model.sudoku.IntermediateSudoku
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
-import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
 import org.amshove.kluent.`should throw`
 import org.amshove.kluent.shouldHaveSize
 import org.junit.jupiter.api.Test
+import java.nio.file.Paths
 
 /**
  * Created by timo on 17.03.17.
@@ -21,7 +22,10 @@ import org.junit.jupiter.api.Test
 internal class LeftoverNoteTests {
     @Test
     fun illegalArgumentComplexity() {
-        val solverSudoku = SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
+        val solverSudoku = SolverSudokuLoadingService().readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_empty_1.pretty"),
+            Complexity.easy
+        )
         invoking { LeftoverNoteHelper(solverSudoku, -1)
         } `should throw` IllegalArgumentException::class
     }

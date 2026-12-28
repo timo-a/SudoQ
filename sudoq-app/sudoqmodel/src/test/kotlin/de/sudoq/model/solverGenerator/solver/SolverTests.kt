@@ -4,8 +4,6 @@ import de.sudoq.model.solverGenerator.solution.Solution
 import de.sudoq.model.solverGenerator.solution.SolveDerivation
 import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.Sudoku
-import de.sudoq.model.sudoku.SudokuBuilderLegacy
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
 import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
@@ -15,7 +13,6 @@ import org.amshove.kluent.`should not be`
 import org.amshove.kluent.`should not be equal to`
 import org.amshove.kluent.shouldContainNone
 import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
@@ -25,71 +22,53 @@ import java.util.concurrent.TimeUnit
 internal class SolverTests {
     private val sudokuTypeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4Tests()
 
-    private val sudokuLoadingServie: SolverSudokuLoadingService = SolverSudokuLoadingService()
+    private val sudokuLoadingService: SolverSudokuLoadingService = SolverSudokuLoadingService()
 
     @Nested
     inner class Type9X9 {
 
-        private lateinit var sudoku: Sudoku
-
-        private lateinit var solver: Solver
-
-        @BeforeEach
-        fun before() {
-            sudoku = SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo)
-                .complexity(Complexity.arbitrary)
-                .build()
-            solver = Solver(sudoku)
-        }
-
+        /**
+         *  Verifies that sparse sudoku can be solved
+         */
         @Test
         fun test1() {
-            val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
-            for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
-            val solver = Solver(initialSudoku)
+            val pattern = """
+                1 2 3 | 4 5 6 | 7 8 .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+            """.trimIndent()
+            val initialSudoku = sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard9x9)
+            initialSudoku.resetCandidates()
+            val solver = Solver(initialSudoku, Complexity.arbitrary)
             solver.solveAll(true, false, true)
             val ls: List<Solution> = solver.solutions!!
             println(ls.first())
         }
 
+        private fun emptySudoku9x9(): SolverSudoku = sudokuLoadingService.readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_empty_1.pretty"),
+            Complexity.arbitrary
+        )
+
         /** convenience init sudoku	  */
-        private fun initSudoku9x9(): Sudoku {
-            val assignment = """
-            1    |    7|  9  
-              3  |  2  |    8
-            _ _ 9|6 _ _|5 _ _
-                5|3    |9    
-              1  |  8  |    2
-            6 _ _|_ _ 4|_ _ _
-            3    |     |  1  
-              4  |     |    7
-            _ _ 7|_ _ _|3 _ _
-        """.trimIndent()
-            return parse9x9FromBlock(assignment)
-        }
-        fun parse9x9FromBlock(block: String): Sudoku {
-            val sudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
-
-            block.lines().forEachIndexed { y, line ->
-                line.chunked(2).forEachIndexed { x, value ->
-                    when (value[0]) {
-                        ' ', '_', '.' -> {}
-                        in '1'..'9' -> sudoku.getCell(Position[x, y]).currentValue =
-                            value[0].digitToInt() - 1
-
-                        else -> throw IllegalArgumentException("Invalid character: $value")
-                    }
-                }
-            }
-            return sudoku
-        }
+        private fun initSudoku9x9(): SolverSudoku = sudokuLoadingService.readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_solver_1.pretty"),
+            Complexity.arbitrary
+        )
 
         @Test
         @Timeout(value = 3, unit = TimeUnit.SECONDS)
         fun solveOneAutomaticallyApplied() {
-            val sudoku = initSudoku9x9()
-            val solver = Solver(sudoku)
-            val solverSudoku = solver.solverSudoku
+            val solverSudoku = initSudoku9x9()
+            val solver = Solver(solverSudoku, Complexity.arbitrary)
             var solution = solver.solveOne(true)
             while (solution != null && solution.action != null) {
                 println("loop in test")
@@ -107,9 +86,8 @@ internal class SolverTests {
         @Test
         @Timeout(value = 3, unit = TimeUnit.SECONDS)
         fun solveOneManuallyApplied() {
-            val sudoku = initSudoku9x9()
-            val solver = Solver(sudoku)
-            val solverSudoku = solver.solverSudoku
+            val solverSudoku = initSudoku9x9()
+            val solver = Solver(solverSudoku, Complexity.arbitrary)
             var solution = solver.solveOne(false)
             while (solution != null && solution.action != null) {
                 val sd: SolveDerivation = solution.getDerivations().last()
@@ -128,10 +106,21 @@ internal class SolverTests {
         @Timeout(value = 3, unit = TimeUnit.SECONDS)
         fun solveOneIncorrect() {
             // GIVEN
-            val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
-            for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
-            initialSudoku.getCell(Position[1, 0]).currentValue = 0 //set a second cell to 0
-            val solver = Solver(initialSudoku)
+            val pattern = """
+                1 1 3 | 4 5 6 | 7 8 .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+            """.trimIndent()
+            val initialSudoku = sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard9x9)
+            val solver = Solver(initialSudoku, Complexity.arbitrary)
 
             // WHEN
             val solution = solver.solveOne(true)
@@ -143,9 +132,8 @@ internal class SolverTests {
         @Test
         @Timeout(value = 3, unit = TimeUnit.SECONDS)
         fun solveAll() {
-            val sudoku = initSudoku9x9()
-            val solver = Solver(sudoku)
-            val solverSudoku = solver.solverSudoku
+            val solverSudoku = initSudoku9x9()
+            val solver = Solver(solverSudoku, Complexity.arbitrary)
 
             solver.solveAll(true, false, false)
             val solutions: List<Solution> = solver.solutions!!
@@ -160,10 +148,21 @@ internal class SolverTests {
         @Timeout(value = 3, unit = TimeUnit.SECONDS)
         fun solveAllIncorrect() {
             // GIVEN
-            val initialSudoku = Sudoku(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.arbitrary)
-            for (i in 0..7) initialSudoku.getCell(Position[i, 0]).currentValue = i
-            initialSudoku.getCell(Position[1, 0]).currentValue = 0 //set a second cell to 0
-            val solver = Solver(initialSudoku)
+            val pattern = """
+                1 1 3 | 4 5 6 | 7 8 .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+            """.trimIndent()
+            val initialSudoku = sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard9x9)
+            val solver = Solver(initialSudoku, Complexity.arbitrary)
 
             // WHEN
             val response = solver.solveAll(true, false)
@@ -174,10 +173,22 @@ internal class SolverTests {
 
         @Test
         fun noConstraintSaturation() {
-            sudoku.getCell(Position[0, 0]).currentValue = 0
-            sudoku.getCell(Position[1, 0]).currentValue = 0
+            val pattern = """
+                1 1 . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                ------+-------+------
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+                . . . | . . . | . . .
+            """.trimIndent()
+            val solverSudoku = sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard9x9)
 
-            val solver = Solver(sudoku)
+            val solver = Solver(solverSudoku, Complexity.arbitrary)
             Assertions.assertEquals(ComplexityRelation.INVALID, solver.validateDeprecated().first)
         }
 
@@ -206,7 +217,7 @@ internal class SolverTests {
 
         @Test
         fun standard16x16() {
-            val solverSudoku = sudokuLoadingServie.readSolverSudoku(
+            val solverSudoku = sudokuLoadingService.readSolverSudoku(
                 Paths.get("persistence/solversudoku/16_solver_1.pretty"),
                 Complexity.arbitrary
             )
@@ -220,7 +231,7 @@ internal class SolverTests {
 
         @Test
         fun standard16x16No2() {
-            val solverSudoku = sudokuLoadingServie.readSolverSudoku(
+            val solverSudoku = sudokuLoadingService.readSolverSudoku(
                 Paths.get("persistence/solversudoku/16_solver_2.pretty"),
                 Complexity.arbitrary
             )

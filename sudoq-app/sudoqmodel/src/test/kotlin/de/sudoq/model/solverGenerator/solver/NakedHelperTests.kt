@@ -4,15 +4,15 @@ import de.sudoq.model.solverGenerator.solution.SolveDerivation
 import de.sudoq.model.solverGenerator.solver.helper.NakedHelper
 import de.sudoq.model.solverGenerator.solver.helper.SubsetHelper
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
-import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
 import org.amshove.kluent.`should throw`
 import org.junit.jupiter.api.Test
+import java.nio.file.Paths
 import java.util.BitSet
 
 /**
@@ -48,30 +48,21 @@ internal class NakedHelperTests {
     }
 
 
-    private fun prepareSudoku(sudoku: SolverSudoku) {
-        // 1 _ 3 4 5 6 7 8 _
-        // 4 _ 5 6 7 8 1 3 _
-        //
-
-        val indx: IntArray = intArrayOf(1, 3, 4, 5, 6, 7, 8)
-        val row2: IntArray = intArrayOf(4, 5, 6, 7, 8, 1, 3)
-
-        for (x in indx.indices) {
-            SubsetHelperTests.setVal(
-                sudoku,
-                indx[x],
-                1,
-                indx[x]
-            ) // row 1 all filled except 2,9
-            SubsetHelperTests.setVal(
-                sudoku,
-                indx[x],
-                2,
-                row2[x]
-            ) // row 2 all filled except 2,9
-        }
-
-        sudoku.resetCandidates() //candidates are also recalculated
+    private fun prepareSudoku(): SolverSudoku {
+        val pattern = """
+            1 . 3 | 4 5 6 | 7 8 .
+            4 . 5 | 6 7 8 | 1 3 .
+            . . . | . . . | . . .
+            ------+-------+------
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            ------+-------+------
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+            . . . | . . . | . . .
+        """.trimIndent()
+        return sudokuLoadingService.readSolverSudoku(pattern, SudokuTypes.standard9x9, Complexity.easy).apply { resetCandidates() }
     }
 
 
@@ -81,10 +72,7 @@ internal class NakedHelperTests {
      */
     @Test
     fun nakedUpdateOne() {
-        val sudoku = mkSolverSudoku99()
-
-        prepareSudoku(sudoku)
-
+        val sudoku = prepareSudoku()
 
         val helper: SubsetHelper = NakedHelper(sudoku, 2, 21)
         helper.complexityScore `should be equal to` 21
@@ -124,9 +112,7 @@ internal class NakedHelperTests {
 
     @Test
     fun nakedUpdateAll() {
-        val sudoku = mkSolverSudoku99()
-
-        prepareSudoku(sudoku)
+        val sudoku = prepareSudoku()
 
         val helper: SubsetHelper = NakedHelper(sudoku, 2, 21)
 
@@ -180,8 +166,13 @@ internal class NakedHelperTests {
         sudoku.getCurrentCandidates(Position[0, 2]) `should be equal to` nakedDouble
     }
 
+    private val sudokuLoadingService = SolverSudokuLoadingService()
+
     private fun mkSolverSudoku99(): SolverSudoku {
-        return SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
+        return sudokuLoadingService.readSolverSudoku(
+            Paths.get("persistence/solversudoku/9_empty_1.pretty"),
+            Complexity.easy
+        )
     }
 
     private fun getNumberOfNotes(s: SolverSudoku, x: Int, y: Int): Int {

@@ -5,6 +5,7 @@ import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import de.sudoq.model.testutils.sudokuloading.api.SudokuTypeRepo4Tests
 import de.sudoq.model.testutils.sudokuloading.impl.PrettySudokuRepo
 import org.amshove.kluent.invoking
@@ -19,9 +20,16 @@ import java.util.concurrent.TimeUnit
 internal class BacktrackingTests {
     private val sudokuRepo = PrettySudokuRepo(sudokuTypeRepo)
 
+    private val sudokuLoadingService = SolverSudokuLoadingService()
+
+    private fun emptySudoku9x9(): SolverSudoku = sudokuLoadingService.readSolverSudoku(
+        Paths.get("persistence/solversudoku/9_empty_1.pretty"),
+        Complexity.easy
+    )
+
     @Test
     fun initialisation() {
-        val sudoku = SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
+        val sudoku = emptySudoku9x9()
         val back = Backtracking(sudoku, 10)
         back.complexityScore `should be equal to` 10
     }
@@ -35,7 +43,7 @@ internal class BacktrackingTests {
 
     @Test
     fun updateOne() {
-        val sudoku = SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy))
+        val sudoku = emptySudoku9x9()
         val back = Backtracking(sudoku, 10)
 
         sudoku.getCurrentCandidates(Position[1, 3]).clear(2, 8)
