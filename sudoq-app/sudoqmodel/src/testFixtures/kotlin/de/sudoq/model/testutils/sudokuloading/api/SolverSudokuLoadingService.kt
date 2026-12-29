@@ -2,6 +2,7 @@ package de.sudoq.model.testutils.sudokuloading.api
 
 import de.sudoq.model.solverGenerator.solver.SolverSudoku
 import de.sudoq.model.sudoku.complexity.Complexity
+import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
 import de.sudoq.model.testutils.sudokuloading.impl.PrettySudoku16Repo
 import de.sudoq.model.testutils.sudokuloading.impl.PrettySudoku9Repo
 import java.nio.file.Path
@@ -31,5 +32,16 @@ class SolverSudokuLoadingService {
         }
     }
 
-
+    @JvmOverloads
+    fun readSolverSudoku(
+        pattern: String,
+        type: SudokuTypes,
+        complexity: Complexity = Complexity.arbitrary
+    ): SolverSudoku {
+        return when (type) {
+            SudokuTypes.standard9x9 -> type9x9Repo.readSolverSudoku(pattern, complexity)
+            SudokuTypes.standard16x16 -> type16x16Repo.readSolverSudoku(pattern, complexity)
+            else -> throw NotImplementedError("sudoku type $type is not implemented for pattern loading")
+        }
+    }
 }

@@ -8,11 +8,16 @@ import java.nio.file.Path
 
 open class PrettySudoku9Repo(typeRepo: SudokuTypeRepo4Tests = SudokuTypeRepo4Tests()) : PrettySudokuRepo(typeRepo) {
 
-    fun readSolverSudoku(path: Path, complexity: Complexity): SolverSudoku {
-        val type = typeRepo.read(SudokuTypes.standard9x9.ordinal)
+    val type = typeRepo.read(SudokuTypes.standard9x9.ordinal)
 
+    fun readSolverSudoku(path: Path, complexity: Complexity): SolverSudoku {
         val file = getSudokuFile(path)
         val parser = ParserSolverSudoku9()
         return parser.parseSudoku(file.readText(), type, complexity)
+    }
+
+    fun readSolverSudoku(pattern: String, complexity: Complexity = Complexity.arbitrary): SolverSudoku {
+        val parser = ParserSolverSudoku9()
+        return parser.parseSudoku(pattern, type, complexity)
     }
 }
