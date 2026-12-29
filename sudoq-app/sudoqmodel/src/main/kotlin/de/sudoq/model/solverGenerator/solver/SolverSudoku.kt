@@ -11,6 +11,7 @@ import de.sudoq.model.sudoku.PositionMap
 import de.sudoq.model.sudoku.ReadableCells
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
+import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.toCellWithOptionalSolution
 import java.util.BitSet
 import java.util.Stack
@@ -134,6 +135,55 @@ class SolverSudoku : Iterable<CellWithOptionalSolution>, IntermediateSudoku<Cell
                     if (sudoku.getCell(p).isNotSolved) {
                         for (i in sudokuType.symbolIterator)
                             if (sudoku.getCell(p).isNoteSet(i) != currentCandidates[p][i])
+                                currentCandidates[p].flip(i)
+                    }
+        }
+    }
+    constructor(sudokuType: SudokuType, complexity: Complexity,
+                positionMap: PositionMap<CellWithOptionalSolution>,
+                mode: Initialization) : super(sudokuType) {
+        this.complexity = complexity //transfer complexity as well
+
+        // initialize the list of positions
+        //this.positions = new ArrayList<>(fields.keySet());
+        //positions = ArrayList(cells!!.keys) //for debugging we need the same as once
+
+        // For debugging, we need predictable order
+        positions = sudokuType.validPositions.toMutableList() //TODO remove again
+
+
+        // initialize new SolverSudoku with the fields of the specified one
+        for (p in positions)
+            cells[p] = positionMap[p]
+
+        // initialize the constraints lists for each position and the initial
+        // candidates for each field
+        constraints = PositionMap.Builder<ArrayList<Constraint>>(sudokuType.size).from(positions) { _ -> ArrayList() }
+
+
+        //if we were functional
+        //this.constraints = new PositionMap<>(this.getSudokuType().getSize());
+        //this.positions.stream().forEach(p -> this.constraints.put(p, new ArrayList<>()));
+
+        // add the constraints each position belongs to the list
+        val allConstraints: Iterable<Constraint> = sudokuType
+        for (constr in allConstraints)
+            for (pos in constr.getPositions())
+                constraints[pos].add(constr)
+
+        // initialize the candidates map
+        positionPool = PositionMapPool(sudokuType.size, positions)
+        branchPool = BranchingPool()
+        currentCandidates = positionPool!!.positionMap
+
+        // initialize the candidate lists
+        when (mode) {
+            Initialization.NEW_CANDIDATES -> resetCandidates()
+            Initialization.USE_EXISTING ->                //solverSudoku's fields take the candidates/notes from sudoku
+                for (p in positions)
+                    if (positionMap[p].isNotSolved) {
+                        for (i in sudokuType.symbolIterator)
+                            if (positionMap[p].isNoteSet(i) != currentCandidates[p][i])
                                 currentCandidates[p].flip(i)
                     }
         }
