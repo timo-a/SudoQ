@@ -210,7 +210,7 @@ class SolverSudoku : Iterable<CellWithOptionalSolution>, IntermediateSudoku<Cell
         val lastBranching = branchings.pop()
         currentCandidates = lastBranching!!.candidates //override current branch B with A
         for (p in lastBranching.solutionsSet)
-            cells[p]!!.setCurrentValue(CellWithOptionalSolution.EMPTYVAL, false) //remove solutions added in B
+            cells.getValue(p).clearCurrentValue() //remove solutions added in B
         complexityValue -= lastBranching.complexityValue //substract cmplx scores of techniques that are not used after all todo these techniques are still part of the solution journey... average them in somehow?
 
         //val branchCandidates = this.currentCandidates!!.get(lastBranching.position!!);//candidates of A at critical pos of A
@@ -264,18 +264,18 @@ class SolverSudoku : Iterable<CellWithOptionalSolution>, IntermediateSudoku<Cell
 
                 //boolean hasNonUnique = updatedConstraints.stream().anyMatch(c -> !c.hasUniqueBehavior());
                 if (hasNonUnique) {
-                    val currentCell: CellWithOptionalSolution = cells[position]!!
+                    val currentCell: CellWithOptionalSolution = cells.getValue(position)
                     val currentCandidatesSet: BitSet = currentCandidates[position]
                     var currentCandidate = -1
                     val numberOfCandidates = currentCandidatesSet.cardinality()
                     (0 until numberOfCandidates).forEach { _ ->
                         currentCandidate = currentCandidatesSet.nextSetBit(currentCandidate + 1)
-                        currentCell.setCurrentValue(currentCandidate, false)
+                        currentCell.setCurrentValueBypassEditableCheck(currentCandidate)
                         for (updatedConstraint in updatedConstraints) if (!updatedConstraint.isSaturated(
                                 this
                             )
                         ) currentCandidatesSet.clear(currentCandidate)
-                        currentCell.setCurrentValue(CellWithOptionalSolution.EMPTYVAL, false)
+                        currentCell.clearCurrentValue()
                     }
                 }
             }
@@ -308,14 +308,14 @@ class SolverSudoku : Iterable<CellWithOptionalSolution>, IntermediateSudoku<Cell
                     val numberOfCandidates = currentCandidates[uPos].cardinality()
                     repeat(numberOfCandidates)  {
                         currentCandidate = currentCandidates[uPos].nextSetBit(currentCandidate + 1)
-                        cells[uPos]!!.setCurrentValue(currentCandidate, false)
+                        cells.getValue(uPos).setCurrentValueBypassEditableCheck(currentCandidate)
                         checkedConstraints = constraints[uPos]
                         for (checkedConstraint in checkedConstraints) {
                             if (!checkedConstraint.isSaturated(this))
                                 //todo this can't be right. the following line is potentially repeated several times... is a break statement missing?
                                 currentCandidates[uPos].clear(currentCandidate)
                         }
-                        cells[uPos]!!.setCurrentValue(CellWithOptionalSolution.EMPTYVAL, false)
+                        cells.getValue(uPos).clearCurrentValue()
                     }
                 }
             }
@@ -335,7 +335,7 @@ class SolverSudoku : Iterable<CellWithOptionalSolution>, IntermediateSudoku<Cell
     fun setSolution(pos: Position?, candidate: Int) {
         if (pos == null || candidate < 0)
             return
-        cells[pos]!!.setCurrentValue(candidate, false)
+        cells.getValue(pos).setCurrentValueBypassEditableCheck(candidate)
         currentCandidates[pos].clear()
         if (hasBranch())
             branchings.peek()!!.solutionsSet.add(pos)

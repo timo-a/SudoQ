@@ -7,16 +7,15 @@
  */
 package de.sudoq.model.sudoku
 
-import de.sudoq.model.ObservableModelImpl
 import java.util.BitSet
+import java.util.Objects
 
 /**
  * A Cell describes an atomic unit in a sudoku board. It holds information about the current value,
- * editability, notes and the correct solution. It extends OberservableModel so changes in value
- * und notes can be observed.
+ * editability, notes and the correct solution.
  */
 class CellWithOptionalSolution(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
-    ICell, ObservableModelImpl<CellWithOptionalSolution>(), Cloneable {
+    ICell {
 
     /** A unique number identifying the cell in the scope of the sudoku */
     val id: Int
@@ -25,8 +24,7 @@ class CellWithOptionalSolution(editable: Boolean, solution: Int, id: Int, number
     val solution: Int
 
     /** The current value in this cell */
-    // package scope to increase performance and bypass the notifications
-    var currentVal: Int
+    private var currentVal: Int
 
     /** The editability of this cell; false for prefilled cell */
     val isEditable: Boolean
@@ -46,37 +44,36 @@ class CellWithOptionalSolution(editable: Boolean, solution: Int, id: Int, number
     constructor(id: Int, numberOfValues: Int) : this(true, EMPTYVAL//todo emptyval as solution is weird, bug?
         , id, numberOfValues)
 
-    /** The current value in this cell TODO why are there currentValue and currentVal? */
+    /** Wrapper around the internal `currentVal` so we can have two setters setValue
+     * and setValueL until the latter is obsolete */
     var currentValue: Int
         get() = currentVal
+
         /**
          * Sets the current value of the cell to the specified and notifies listeners.
-         * If the cell is not editable, the parameter will be ignored and nothing will change.
+         * If the cell is not editable, an exception is thrown
          *
-         * @param value
-         * The new value for this cell
-         * @throws IllegalArgumentException
-         * if `value < 0`
+         * @param value The new value for this cell
+         * @throws IllegalStateException if cell is not editable
+         * @throws IllegalArgumentException if `value` out of permitted range
          */
         set(value) {
-            setCurrentValueP(value, true)
+            check(isEditable)
+            setCurrentValueBypassEditableCheck(value)
         }
 
     /**
-     * Sets the current value of the cell to the specified and notifies listeners if requested.
-     * If the cell is not editable, the parameter will be ignored and listeners will not be
-     * informed.
+     * Sets the current value of the cell to the specified.
+     * If the cell is not editable, nothing happens.
      *
-     * @param value The new value for this cell
-     * @param notify if true listeners will be notified of change
+     * @param value the new value for this cell
      * @throws IllegalArgumentException
-     * if `value < 0`
+     * if `value` not in `[0,maxValue] U EMPTYVAL`
      */
-    fun setCurrentValue(value: Int, notify: Boolean) { //Todo refactor flag into name
-        setCurrentValueP(value, notify)
-    }
-
-    private fun setCurrentValueP(value: Int, notify: Boolean) {
+    fun setCurrentValueBypassEditableCheck(value: Int) {
+        // The value should only be set when the cell is editable,
+        // that's why the setter throws an exception.
+        // But for legacy code we keep this function with silent fail to bypass the check.
         if (isEditable) {
             require(value >= 0 || value == EMPTYVAL) {
                 ("value must not be negative (except is $EMPTYVAL for empty) but is $value")
@@ -85,7 +82,6 @@ class CellWithOptionalSolution(editable: Boolean, solution: Int, id: Int, number
                 ("maxValue is $maxValue parameter value is $value")
             }
             currentVal = value
-            if (notify) notifyListeners(this)
         }
     }
 
@@ -96,7 +92,6 @@ class CellWithOptionalSolution(editable: Boolean, solution: Int, id: Int, number
     fun clearCurrentValue() {
         if (isEditable) {
             currentVal = EMPTYVAL
-            notifyListeners(this)
         }
     }
 
@@ -151,7 +146,6 @@ class CellWithOptionalSolution(editable: Boolean, solution: Int, id: Int, number
     fun toggleNote(value: Int) {
         if (value >= 0) {
             noticeFlags.flip(value)
-            notifyListeners(this)
         }
     }
 
@@ -188,24 +182,15 @@ class CellWithOptionalSolution(editable: Boolean, solution: Int, id: Int, number
     /**
      * {@inheritDoc}
      */
-    override fun toString(): String {
-        return currentVal.toString()
+    override fun hashCode(): Int {
+        return Objects.hash(id, solution, currentVal, isEditable, noticeFlags)
     }
 
     /**
-     * creates another object with the same values.
-     * the created object is a perfect clone: even the id attribute is cloned
+     * {@inheritDoc}
      */
-    public override fun clone(): Any {
-        val clone = CellWithOptionalSolution(
-            isEditable,
-            solution,
-            id,
-            numberOfValues
-        )
-        clone.currentValue = currentVal
-        clone.noticeFlags = noticeFlags.clone() as BitSet
-        return clone
+    override fun toString(): String {
+        return currentVal.toString()
     }
 
     companion object {

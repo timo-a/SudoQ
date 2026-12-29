@@ -3,13 +3,22 @@ package de.sudoq.model.solverGenerator.solver
 import de.sudoq.model.solverGenerator.solution.DerivationCell
 import de.sudoq.model.solverGenerator.solution.Solution
 import de.sudoq.model.solverGenerator.solution.SolveDerivation
-import de.sudoq.model.solverGenerator.solver.helper.*
+import de.sudoq.model.solverGenerator.solver.helper.Backtracking
+import de.sudoq.model.solverGenerator.solver.helper.HiddenHelper
+import de.sudoq.model.solverGenerator.solver.helper.LastDigitHelper
+import de.sudoq.model.solverGenerator.solver.helper.LeftoverNoteHelper
+import de.sudoq.model.solverGenerator.solver.helper.LockedCandandidatesHelper
+import de.sudoq.model.solverGenerator.solver.helper.NakedHelper
+import de.sudoq.model.solverGenerator.solver.helper.SolveHelper
+import de.sudoq.model.solverGenerator.solver.helper.XWingHelper
 import de.sudoq.model.solvingAssistant.HintTypes
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.PositionMap
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.ComplexityConstraint
-import java.util.*
+import java.util.BitSet
+import java.util.EnumMap
+import java.util.Stack
 
 /**
  * Diese Klasse bietet Methoden zum Lösen eines Sudokus. Sowohl einzelne Felder, als auch gesamte Sudokus können gelöst
@@ -225,7 +234,7 @@ open class Solver(sudoku: Sudoku) {
         // Restore old state if solutions shall not be applied or if sudoku could not be solved
         if (!applySolutions || !solved) {
             for (p in solverSudoku.positions) {
-                solverSudoku.getCell(p).setCurrentValue(copy[p], false)
+                solverSudoku.getCell(p).setCurrentValueBypassEditableCheck(copy[p])
             }
         }
         return solved
@@ -338,7 +347,7 @@ open class Solver(sudoku: Sudoku) {
 
         // restore initial state
         for (p in solverSudoku.positions)
-            solverSudoku.getCell(p).setCurrentValue(copy[p], false)
+            solverSudoku.getCell(p).setCurrentValueBypassEditableCheck(copy[p])
 
 
         // depending on the result, return an int

@@ -2,7 +2,6 @@ package de.sudoq.model.solverGenerator.patterncreation
 
 import de.sudoq.model.solverGenerator.FastSolver.FastSolverFactory
 import de.sudoq.model.solverGenerator.GenerationAlgo
-import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.PositionMap
 import de.sudoq.model.sudoku.SudokuBuilderNew
@@ -25,7 +24,6 @@ class SudokuPatternCreator(val random: Random,
     ): SudokuUnderConstruction {
         //A mapping from position to solution
         var solution: PositionMap<Int>
-        val iteration = 0
         //System.out.println("Fields to define: "+fieldsToDefine);
 
         //define fields
@@ -134,12 +132,12 @@ class SudokuPatternCreator(val random: Random,
         //constraint-saturierende belegung suchen
         var valid = false
         for (s in symbols) {
-            sudoku.getCell(p).setCurrentValue(s, false)
+            sudoku.getCell(p).setCurrentValueBypassEditableCheck(s)
             //alle constraints saturiert?
             valid = sudoku.sudokuType.all { it.isSaturated(sudoku.produceSudoku4Solving()) }//todo
 
             if (!valid)
-                sudoku.getCell(p).setCurrentValue(Cell.EMPTYVAL, false)
+                sudoku.getCell(p).clearCurrentValue()
 
 
             if (valid) {
@@ -170,7 +168,7 @@ class SudokuPatternCreator(val random: Random,
         if (definedCells.isEmpty()) return null
         val nr = random.nextInt(definedCells.size)
         val p = definedCells.removeAt(nr)
-        sudoku.getCell(p).setCurrentValue(Cell.EMPTYVAL, false)
+        sudoku.getCell(p).clearCurrentValue()
         freeCells.add(p)
         return p
     }

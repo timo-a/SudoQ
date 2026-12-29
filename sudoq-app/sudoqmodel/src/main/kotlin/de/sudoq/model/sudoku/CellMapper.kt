@@ -21,7 +21,10 @@ fun Cell.toCellWithOptionalSolution(): CellWithOptionalSolution {
             .filter(this::isNoteSet)
             .forEach(it::toggleNote) }
         //copy values
-        .also { it.currentValue = this.currentValue }
+        .also {
+            if (isEditable)
+                it.currentValue = this.currentValue
+        }
 }
 
 @JvmName("mapFromOptional")

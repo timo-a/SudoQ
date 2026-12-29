@@ -13,7 +13,6 @@ import de.sudoq.model.solverGenerator.patterncreation.SudokuPatternCreator
 import de.sudoq.model.solverGenerator.solution.SolveDerivation
 import de.sudoq.model.solverGenerator.solver.ComplexityRelation
 import de.sudoq.model.solverGenerator.solver.Solver
-import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
 import de.sudoq.model.sudoku.SudokuBuilderLegacy
 import de.sudoq.model.sudoku.SudokuUnderConstruction
@@ -119,7 +118,7 @@ class GenerationAlgo(
         for (pos in getPositions(sudoku)) {
             val fSudoku = sudoku.getCell(pos)
             val fSolved = pattern.getCell(pos)
-            fSudoku.setCurrentValue(fSolved.solution, false)
+            fSudoku.setCurrentValueBypassEditableCheck(fSolved.solution)
         }
         val reallocationAmount = 2 //getReallocationAmount(sudoku.getSudokuType(), 0.05);
         var plusminuscounter = 0
@@ -246,7 +245,7 @@ class GenerationAlgo(
         val p = freeCells.removeAt(i) //used to be 0, random just in case
         val fSudoku = sudoku.getCell(p)//check what positions go into freeCalls
         val fSolved = solvedSudoku!!.getCell(p)
-        fSudoku.setCurrentValue(fSolved.solution, false)
+        fSudoku.setCurrentValueBypassEditableCheck(fSolved.solution)
         definedCells.add(p)
     }
 
@@ -265,7 +264,7 @@ class GenerationAlgo(
         if (definedCells.isEmpty()) return null
         val nr = random.nextInt(definedCells.size)
         val p = definedCells.removeAt(nr)
-        sudoku.getCell(p).setCurrentValue(Cell.EMPTYVAL, false)
+        sudoku.getCell(p).clearCurrentValue()
         freeCells.add(p)
         return p
     }
