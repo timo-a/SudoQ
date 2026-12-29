@@ -43,6 +43,7 @@ class Cell(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
      * @param id id of this cell
      * @param numberOfValues the number of values this cell can take (e.g. 9 for regular sudoku)
      */
+    @Deprecated("use Cell(boolean, int, int, int) instead")
     constructor(id: Int, numberOfValues: Int) : this(true, EMPTYVAL//todo emptyval as solution is weird, bug?
         , id, numberOfValues)
 
