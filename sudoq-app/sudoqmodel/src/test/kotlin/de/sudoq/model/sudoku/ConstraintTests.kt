@@ -5,6 +5,7 @@ import io.mockk.mockk
 import org.amshove.kluent.`should be equal to`
 import org.amshove.kluent.`should be false`
 import org.amshove.kluent.`should be true`
+import org.amshove.kluent.`should not be equal to`
 import org.junit.jupiter.api.Test
 
 class ConstraintTests {
@@ -62,6 +63,24 @@ class ConstraintTests {
             .isSaturated(sudo).`should be true`()
         mkConstraint(posA, posB, posC)
             .isSaturated(sudo).`should be false`()
+    }
+
+    @Test
+    fun `equals and hashCode contract`() {
+        val p1 = Position[0, 0]
+        val p2 = Position[0, 1]
+        val p3 = Position[0, 2]
+
+        val c1 = Constraint(UniqueConstraintBehavior(), ConstraintType.LINE, "Row 0", p1, p2, p3)
+        val c2 = Constraint(UniqueConstraintBehavior(), ConstraintType.LINE, "Row 0", p1, p2, p3)
+        val cDifferentOrder = Constraint(UniqueConstraintBehavior(), ConstraintType.LINE, "Row 0", p1, p3, p2)
+        val cDifferentName = Constraint(UniqueConstraintBehavior(), ConstraintType.LINE, "Row 1", p1, p2, p3)
+
+        c1.`should be equal to`(c2)
+        c1.hashCode().`should be equal to`(c2.hashCode())
+
+        c1.`should not be equal to`(cDifferentOrder)
+        c1.`should not be equal to`(cDifferentName)
     }
 
 }

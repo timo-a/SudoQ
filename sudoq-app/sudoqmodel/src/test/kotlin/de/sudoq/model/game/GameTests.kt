@@ -7,15 +7,12 @@ import de.sudoq.model.solverGenerator.GeneratorCallback
 import de.sudoq.model.solverGenerator.solution.Solution
 import de.sudoq.model.sudoku.Cell
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.PositionMap
 import de.sudoq.model.sudoku.Sudoku
-import de.sudoq.model.sudoku.SudokuBuilderLegacy
 import de.sudoq.model.sudoku.complexity.Complexity
-import de.sudoq.model.sudoku.sudokuTypes.SudokuTypeProvider.getSudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
 import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.sudokuloading.api.SudokuLoadingService
 import de.sudoq.model.testutils.sudokuloading.api.SudokuTypeRepo4Tests
-import de.sudoq.model.testutils.sudokuloading.impl.PrettySudokuRepo
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
@@ -32,7 +29,7 @@ import java.time.temporal.ChronoUnit
 import java.util.concurrent.CompletableFuture
 
 internal class GameTests {
-    private val sudokuRepo = PrettySudokuRepo(sudokuTypeRepo)
+    private val sudokuLoadingService = SudokuLoadingService()
 
     /**
      * This is the former @BeforeAll init method. it takes suspiciously long to generate a sudoku todo investigate!
@@ -53,7 +50,7 @@ internal class GameTests {
                 future.complete(sudoku)
             }
         }
-        Generator().generate(sudokuTypeRepo.read(SudokuTypes.standard9x9.ordinal), Complexity.easy, gc)
+        Generator().generate(SudokuTypeRepo4Tests().read(SudokuTypes.standard9x9.ordinal), Complexity.easy, gc)
         Assertions.assertTimeoutPreemptively(Duration.of(60, ChronoUnit.SECONDS)) {
             future.get()
         }
@@ -63,7 +60,7 @@ internal class GameTests {
 
     @Test
     fun instantiation() {
-        val game = Game(2, SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo).build())
+        val game = Game(2, sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.arbitrary))
         game.id `should be equal to` 2
         game.stateHandler `should not be` null
         game.sudoku.getCell(Position[8, 8]).currentValue `should be equal to` Cell.EMPTYVAL
@@ -73,7 +70,7 @@ internal class GameTests {
 
     @Test
     fun gameInteraction() {
-        val game = Game(2, SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo).build())
+        val game = Game(2, sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.arbitrary))
 
         val pos = Position[1, 1]
         val start = game.currentState
@@ -104,9 +101,13 @@ internal class GameTests {
 
     @Test
     fun equals() {
-        val game = Game(2, SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo).build())
+        val sudoku = sudokuLoadingService.readSudoku(
+            Paths.get("persistence/sudoku/9_empty_1.pretty"),
+            Complexity.arbitrary
+        )
+        val game = Game(2, sudoku)
         game `should be equal to` game
-        val game2 = Game(3, SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo).build())
+        val game2 = Game(3, sudoku)
         game2 `should not be equal to` game
 
         val pos = Position[1, 1]
@@ -131,7 +132,7 @@ internal class GameTests {
 
     @Test
     fun gameXML() {
-        val s = SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo).id(5).build()
+        val s = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.arbitrary)
         val game = Game(2, s)
 
         val pos = Position[1, 1]
@@ -155,13 +156,8 @@ internal class GameTests {
     // Regression Test for Issue-89
     @Test
     fun finishedAttributeConsistency() {
-        val sb = SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo)
-        for (i in 0..8) {
-            for (j in 0..8) {
-                sb.addSolution(Position[i, j], 1)
-            }
-        }
-        val game = Game(1, sb.build())
+        val sudoku = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_editableAll2_1.pretty"), Complexity.arbitrary)
+        val game = Game(1, sudoku)
         game.solveAll() `should be` true
         game.isFinished() `should be` true
     }
@@ -172,7 +168,7 @@ internal class GameTests {
             override fun getAssistance(assistance: Assistances): Boolean = true
         }
         val game = Game(2,
-            SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo).build(),
+            sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.arbitrary),
             mockGameSettings
         )
 
@@ -183,10 +179,13 @@ internal class GameTests {
 
     @Test
     fun help() {
+        val baseSudoku = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.arbitrary)
         class SudokuMock : Sudoku(
-            getSudokuType(SudokuTypes.standard9x9, sudokuTypeRepo),
-            PositionMap.Builder<Int>(Position[9, 9]).build(),
-            setOf()
+            baseSudoku.id,
+            baseSudoku.transformCount,
+            baseSudoku.sudokuType,
+            baseSudoku.complexity,
+            baseSudoku.cells
         ) {
             override var isFinished: Boolean = false
                 private set
@@ -233,7 +232,7 @@ internal class GameTests {
     @Test
     fun noteAdjustment() {
         val `as` = GameSettings().also { it.setAssistance(Assistances.autoAdjustNotes) }
-        val game = Game(2, SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo).build(), `as`)
+        val game = Game(2, sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.arbitrary), `as`)
 
         game.addAndExecute(NoteActionFactory().createAction(2, game.sudoku.getCell(Position[1, 0])))
         game.addAndExecute(NoteActionFactory().createAction(3, game.sudoku.getCell(Position[1, 0])))
@@ -256,7 +255,7 @@ internal class GameTests {
     @ParameterizedTest
     @CsvSource(value = ["easy,2430", "medium,7290", "difficult,21870", "infernal,65610"])
     fun score(c: Complexity, score: Int) {
-        val sudoku = Sudoku(TypeBuilder.get99(), c)
+        val sudoku = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), c)
         val game = Game(0, sudoku)
         game.addTime(60)
         game.score `should be equal to` score
@@ -264,7 +263,7 @@ internal class GameTests {
 
     @Test
     fun `score for arbitrary should not be possible`() {
-        val sudoku = Sudoku(TypeBuilder.get99(), Complexity.arbitrary)
+        val sudoku = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.arbitrary)
         val game = Game(0, sudoku)
         game.addTime(60)
         invoking { game.score } `should throw` IllegalStateException::class
@@ -273,8 +272,9 @@ internal class GameTests {
     @Test
     @Synchronized
     fun solve() {
-        val sudokuPath = Paths.get("sudokus/9_lockedCandidates_1.pretty")
-        val sudoku = sudokuRepo.read(sudokuPath, Complexity.easy)
+        val sudokuPath = Paths.get("persistence/sudoku/9_lockedCandidates_1.pretty")
+
+        val sudoku = sudokuLoadingService.readSudoku(sudokuPath, Complexity.easy)
         sudoku `should not be` null
         val game = Game(1, sudoku)
         val unsolvedCells = ArrayList<Cell>()
@@ -315,8 +315,8 @@ internal class GameTests {
     @Test
     @Synchronized
     fun goToLastCorrectState() {
-        val sudokuPath = Paths.get("sudokus/9_lockedCandidates_1.pretty")
-        val sudoku = sudokuRepo.read(sudokuPath, Complexity.easy)
+        val sudokuPath = Paths.get("persistence/sudoku/9_lockedCandidates_1.pretty")
+        val sudoku = sudokuLoadingService.readSudoku(sudokuPath, Complexity.easy)
         sudoku `should not be` null
         val game = Game(1, sudoku)
 
@@ -349,14 +349,9 @@ internal class GameTests {
     // Regression Test for Issue-90
     @Test
     fun autoAdjustNotesForAutomaticSolving() {
-        val sb = SudokuBuilderLegacy(SudokuTypes.standard9x9, sudokuTypeRepo)
-        for (i in 0..8) {
-            for (j in 0..8) {
-                sb.addSolution(Position[i, j], 1)
-            }
-        }
+        val sudoku = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_editableAll2_1.pretty"), Complexity.arbitrary)
         val `as` = GameSettings().also { it.setAssistance(Assistances.autoAdjustNotes) }
-        val game = Game(2, sb.build(), `as`)
+        val game = Game(2, sudoku, `as`)
 
         for (pos in game.sudoku.sudokuType.validPositions) {
             game.addAndExecute(NoteActionFactory().createAction(1, game.sudoku.getCell(pos)))
@@ -419,7 +414,4 @@ internal class GameTests {
         }
     }
 
-    companion object {
-        private val sudokuTypeRepo = SudokuTypeRepo4Tests()
-    }
 }

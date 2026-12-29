@@ -7,6 +7,8 @@
  */
 package de.sudoq.model.sudoku
 
+import java.util.Objects
+
 /**
  * A Constraint comprises [Cell]s (or rather their [Position]s) in a Sudoku, so that they have to
  * satisfy certain requirements in the form of a [ConstraintBehavior].
@@ -87,5 +89,23 @@ class Constraint(private val behavior: ConstraintBehavior,
 
     init {
         //todo require(positions.isNotEmpty())
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as Constraint
+
+        if (behavior != other.behavior) return false
+        if (type != other.type) return false
+        if (name != other.name) return false
+        if (getPositions() != other.getPositions()) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return Objects.hash(behavior, type, name, getPositions())
     }
 }

@@ -15,6 +15,7 @@ import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.complexity.ComplexityConstraint
 import de.sudoq.model.sudoku.complexity.ComplexityFactory
+import java.util.Objects
 
 /**
  * A SudokuType represents the Attributes of a specific sudoku type.
@@ -108,5 +109,40 @@ open class SudokuType(val enumType: SudokuTypes,
      */
     override fun toString(): String {
         return enumType.toString() //todo should be distinct from the enum, maybe "$enumType object"?
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as SudokuType
+
+        if (numberOfSymbols != other.numberOfSymbols) return false
+        if (standardAllocationFactor != other.standardAllocationFactor) return false
+        if (enumType != other.enumType) return false
+        if (size != other.size) return false
+        if (blockSize != other.blockSize) return false
+        if (constraints != other.constraints) return false
+        if (permutationProperties != other.permutationProperties) return false
+        if (helperList != other.helperList) return false
+        if (ccb != other.ccb) return false
+        if (positions != other.positions) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return Objects.hash(
+            numberOfSymbols,
+            standardAllocationFactor,
+            enumType,
+            size,
+            blockSize,
+            constraints,
+            permutationProperties,
+            helperList,
+            ccb,
+            positions
+        )
     }
 }

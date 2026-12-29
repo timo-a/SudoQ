@@ -21,8 +21,15 @@ class UniqueConstraintBehavior : ConstraintBehavior {
     override fun check(constraint: Constraint, sudoku: ReadableCells): Boolean {
         val positionsWithEntry = constraint.getPositions().filter(sudoku::isSolved)
         return positionsWithEntry.map(sudoku::getCurrentValue).distinct().count() == positionsWithEntry.size
-                //todo this constraint allows empty cells, I guess it's good for branch and bound
-                //but when do we check for completeness? investigate!
+        //todo this constraint allows empty cells, I guess it's good for branch and bound
+        //but when do we check for completeness? investigate!
     }
 
+    override fun equals(other: Any?): Boolean {
+        return other is UniqueConstraintBehavior
+    }
+
+    override fun hashCode(): Int {
+        return javaClass.hashCode()
+    }
 }

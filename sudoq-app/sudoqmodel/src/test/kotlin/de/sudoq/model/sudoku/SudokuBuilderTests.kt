@@ -19,7 +19,10 @@ internal class SudokuBuilderTests {
     fun initialisation() = SudokuTypes.entries.forEach(::testBuildergeneric)
 
     private fun testBuildergeneric(t: SudokuTypes) {
-        val sudoku = SudokuBuilderLegacy(t, str).build()
+        val type = str.read(t.ordinal)
+        val sb = SudokuBuilderLegacy(t, str)
+        type.validPositions.forEach { sb.addSolution(it, 0) }
+        val sudoku = sb.build()
         sudoku.sudokuType.validPositions
             .map(sudoku::getCell)
             .`should match all with` { it.currentValue == Cell.EMPTYVAL }
@@ -27,7 +30,9 @@ internal class SudokuBuilderTests {
 
     @Test
     fun builderWithSolutions() {
+        val type = str.read(SudokuTypes.standard9x9.ordinal)
         val sb = SudokuBuilderLegacy(SudokuTypes.standard9x9, str)
+        type.validPositions.forEach { sb.addSolution(it, 0) }
         sb.addSolution(Position[0, 0], 5)
         sb.setFixed(Position[0, 0])
         sb.addSolution(Position[0, 1], 3)

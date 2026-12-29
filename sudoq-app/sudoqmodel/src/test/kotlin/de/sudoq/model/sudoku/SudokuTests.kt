@@ -3,7 +3,8 @@ package de.sudoq.model.sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
-import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
+import de.sudoq.model.testutils.sudokuloading.api.SudokuLoadingService
+import de.sudoq.model.testutils.sudokuloading.api.SudokuTypeRepo4Tests
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
 import org.amshove.kluent.`should be equal to`
@@ -13,16 +14,18 @@ import org.amshove.kluent.`should not be equal to`
 import org.amshove.kluent.`should not be null`
 import org.amshove.kluent.shouldNotThrow
 import org.junit.jupiter.api.Test
+import java.nio.file.Paths
 
 class SudokuTests {
 
-    val sudokuType99: SudokuType = TypeBuilder.getType(SudokuTypes.standard9x9)
+    private val sudokuLoadingService = SudokuLoadingService()
+    val sudokuType99: SudokuType = SudokuTypeRepo4Tests().read(SudokuTypes.standard9x9.ordinal)
 
     @Test
     fun initializeStandardSudoku() {
-        val sudoku = Sudoku(sudokuType99, Complexity.arbitrary)
+        val sudoku = loadEmptySudoku()
 
-        sudoku.sudokuType `should be` sudokuType99
+        sudoku.sudokuType.numberOfSymbols `should be equal to` sudokuType99.numberOfSymbols
         sudoku.isFinished.`should be false`()
 
         for (pos in sudokuType99.validPositions)
@@ -32,7 +35,7 @@ class SudokuTests {
             f.`should not be null`()
 
         sudoku.transformCount.`should be`(0)
-        sudoku.id.`should be`(0)
+        sudoku.id.`should be`(1)
 
         sudoku.increaseTransformCount()
 
@@ -41,9 +44,9 @@ class SudokuTests {
 
     @Test
     fun initializeWithoutSolutions() {
-        val sudoku = Sudoku(sudokuType99, Complexity.arbitrary)
+        val sudoku = loadEmptySudoku()
 
-        sudoku.sudokuType.`should be`(sudokuType99)
+        sudoku.sudokuType.numberOfSymbols.`should be equal to`(sudokuType99.numberOfSymbols)
         sudoku.isFinished.`should be false`()
 
         for (pos in sudokuType99.validPositions)
@@ -53,7 +56,7 @@ class SudokuTests {
             f.`should not be null`()
 
         sudoku.transformCount.`should be`(0)
-        sudoku.id.`should be`(0)
+        sudoku.id.`should be`(1)
 
         sudoku.increaseTransformCount()
 
@@ -84,7 +87,7 @@ class SudokuTests {
 
     @Test
     fun getCell() {
-        val sudoku = Sudoku(sudokuType99, Complexity.arbitrary)
+        val sudoku = loadEmptySudoku()
         val p12 = Position[1, 2]
         sudoku.hasCell(Position[9, 10]) `should be` false //because out of board
 
@@ -95,14 +98,14 @@ class SudokuTests {
 
     @Test
     fun complexity() {
-        val sudoku = Sudoku(sudokuType99, Complexity.arbitrary)
+        val sudoku = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.arbitrary)
         sudoku.complexity `should be` Complexity.arbitrary
 
     }
 
     @Test//TODO no chance to fail...
     fun iterator() {
-        val su = Sudoku(sudokuType99, Complexity.arbitrary)
+        val su = loadEmptySudoku()
         su.getCell(Position[0, 0]).currentValue = 5
         su.getCell(Position[1, 4]).currentValue = 4
         val i = su.iterator()
@@ -135,16 +138,24 @@ class SudokuTests {
 
     @Test
     fun notEquals() {
-        val s1 = Sudoku(sudokuType99, Complexity.easy)
-        var s2 = Sudoku(TypeBuilder.getType(SudokuTypes.standard16x16), Complexity.arbitrary)
+        val s1 = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/9_empty_1.pretty"), Complexity.easy)
+        var s2 = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/16_empty_1.pretty"), Complexity.arbitrary)
         s1.`should not be equal to`(s2)
         s1.`should not be null`()
 
-        s2 = Sudoku(sudokuType99, Complexity.medium)
+        s2 = loadEmptySudoku()
         s1.`should not be equal to`(s2)
-        s2 = Sudoku(TypeBuilder.getType(SudokuTypes.samurai), Complexity.easy)
-        s2.`should not be equal to`(s1)
+        val typeSamurai = SudokuTypeRepo4Tests().read(SudokuTypes.samurai.ordinal)
+        val sbSamurai = SudokuBuilderLegacy(SudokuTypes.samurai, SudokuTypeRepo4Tests())
+        typeSamurai.validPositions.forEach { sbSamurai.addSolution(it, 0) }
+        val s3 = sbSamurai.build()
+        s3.`should not be equal to`(s1)
     }
+
+    private fun loadEmptySudoku(): Sudoku = sudokuLoadingService.readSudoku(
+        Paths.get("persistence/sudoku/9_empty_1.pretty"),
+        Complexity.medium
+    )
 
     @Test
     fun hasErrors() {
@@ -159,7 +170,7 @@ class SudokuTests {
 
     @Test
     fun cellModification() {
-        val s = Sudoku(TypeBuilder.get99(), Complexity.arbitrary)
+        val s = loadEmptySudoku()
         val f = Cell(1000, 9)
         s.setCell(f, Position[4, 4])
         s.getCell(Position[4, 4]).`should be`(f)
@@ -169,8 +180,7 @@ class SudokuTests {
 
     @Test
     fun toString44() {
-        val sudokuType = TypeBuilder.getType(SudokuTypes.standard4x4)
-        val sudoku = Sudoku(sudokuType, Complexity.arbitrary)
+        val sudoku = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/4_empty_1.pretty"), Complexity.arbitrary)
         sudoku.getCell(Position[1, 1]).currentValue = 3
         sudoku.cells.remove(Position[1, 2])
         sudoku.toString().`should be equal to`(
@@ -185,8 +195,7 @@ class SudokuTests {
 
     @Test
     fun toString99() {
-        val sudokuType = TypeBuilder.getType(SudokuTypes.standard16x16)
-        val sudoku = Sudoku(sudokuType, Complexity.arbitrary)
+        val sudoku = sudokuLoadingService.readSudoku(Paths.get("persistence/sudoku/16_empty_1.pretty"), Complexity.arbitrary)
         sudoku.getCell(Position[1, 1]).currentValue = 12
         sudoku.toString().`should be equal to`(
             """

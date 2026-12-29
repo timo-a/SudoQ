@@ -8,6 +8,7 @@ import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.ComplexityConstraintBuilder
 import de.sudoq.model.sudoku.sudokuTypes.SudokuType
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
+import de.sudoq.model.testutils.sudokuloading.api.SudokuLoadingService
 import de.sudoq.persistence.XmlHelper
 import de.sudoq.persistence.XmlTree
 import org.amshove.kluent.invoking
@@ -20,11 +21,14 @@ import org.amshove.kluent.`should throw`
 import org.junit.jupiter.api.Test
 import testutils.SudokuTypeProvider
 import java.io.IOException
+import java.nio.file.Paths
 
 class SudokuBETests {
 
     //todo define 9x9 type once, load from xml
     val sudokuType9x9 = SudokuTypeProvider.getType(SudokuTypes.standard9x9)
+
+    val sudokuLoadingService = SudokuLoadingService()
 
     @Test
     fun testToXml() {
@@ -86,7 +90,7 @@ class SudokuBETests {
 
     @Test
     fun testFromXmlError() {
-        val sudoku = Sudoku(sudokuType9x9, Complexity.easy)
+        val sudoku = emptySudoku9x9()
         val sudokuBE = SudokuBE(
             sudoku.id, sudoku.transformCount,
             sudoku.sudokuType, Complexity.difficult, sudoku.cells
@@ -104,7 +108,7 @@ class SudokuBETests {
 
     @Test//(expected = java.lang.IllegalArgumentException::class)
     fun testFromXmlError2() {
-        val sudoku = Sudoku(sudokuType9x9, Complexity.easy)
+        val sudoku = emptySudoku9x9()
         val sudokuBE = SudokuBE(
             sudoku.id, sudoku.transformCount,
             sudoku.sudokuType, Complexity.difficult, sudoku.cells
@@ -128,7 +132,7 @@ class SudokuBETests {
 
     @Test
     fun testFromXmlAdditionalChild() {
-        val sudoku = Sudoku(sudokuType9x9, Complexity.easy)
+        val sudoku = emptySudoku9x9()
         val sudokuBE = SudokuBE(2, sudoku.transformCount, sudoku.sudokuType,
             Complexity.difficult, sudoku.cells
         )
@@ -140,5 +144,10 @@ class SudokuBETests {
         s2.fillFromXml(tree, mockSudokuTypeRepo)
         equals(s2, sudokuBE)
     }
+
+    private fun emptySudoku9x9(): Sudoku = sudokuLoadingService.readSudoku(
+        Paths.get("persistence/sudoku/9_empty_1.pretty"),
+        Complexity.easy
+    )
 
 }

@@ -2,7 +2,6 @@ package de.sudoq.model.sudoku.sudokuTypes
 
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.complexity.ComplexityConstraint
-import java.util.*
 
 /**
  * Builder for Complexity constraints.
@@ -16,6 +15,21 @@ class ComplexityConstraintBuilder(//todo this is not a "builder", rather a "hold
         return if (specimen.containsKey(complexity)) {
             specimen[complexity]!!.clone() as ComplexityConstraint
         } else null
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ComplexityConstraintBuilder
+
+        if (specimen != other.specimen) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return specimen.hashCode()
     }
 
 }

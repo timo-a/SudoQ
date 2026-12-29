@@ -29,7 +29,7 @@ class SudokuTest {
     //todo this test doesn't have any assertions...
     @Test
     void solveSudoku() {
-        Path sudokuPath = Paths.get("sudokus/9_lockedCandidates_1.pretty");
+        Path sudokuPath = Paths.get("persistence/sudoku/9_lockedCandidates_1.pretty");
         Sudoku s_ = sudokuRepo.read(sudokuPath, Complexity.easy);
         SudokuUnderConstruction s = new SudokuUnderConstruction(-1, s_.getSudokuType(), s_.getComplexity(), mapToOptional(s_.getCells()));
         System.out.println(s);

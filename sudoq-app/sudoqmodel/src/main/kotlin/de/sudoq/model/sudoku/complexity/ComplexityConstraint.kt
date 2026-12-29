@@ -7,6 +7,8 @@
  */
 package de.sudoq.model.sudoku.complexity
 
+import java.util.Objects
+
 /**
  * This class represents the requirements a sudoku must meet to qualify as a certain complexity.
  *
@@ -40,5 +42,30 @@ class ComplexityConstraint(
 
     public override fun clone(): Any {
         return super.clone()
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (javaClass != other?.javaClass) return false
+
+        other as ComplexityConstraint
+
+        if (complexity != other.complexity) return false
+        if (averageCells != other.averageCells) return false
+        if (minComplexityIdentifier != other.minComplexityIdentifier) return false
+        if (maxComplexityIdentifier != other.maxComplexityIdentifier) return false
+        if (numberOfAllowedHelpers != other.numberOfAllowedHelpers) return false
+
+        return true
+    }
+
+    override fun hashCode(): Int {
+        return Objects.hash(
+            complexity,
+            averageCells,
+            minComplexityIdentifier,
+            maxComplexityIdentifier,
+            numberOfAllowedHelpers
+        )
     }
 }
