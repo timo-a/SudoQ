@@ -2,8 +2,8 @@ package de.sudoq.model.solverGenerator.solver
 
 import de.sudoq.model.solverGenerator.solver.helper.LeftoverNoteHelper
 import de.sudoq.model.solvingAssistant.HintTypes
+import de.sudoq.model.sudoku.AbstractSudokuWithCells
 import de.sudoq.model.sudoku.Cell
-import de.sudoq.model.sudoku.IntermediateSudoku
 import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
 import de.sudoq.model.sudoku.sudokuTypes.SudokuTypes
@@ -56,7 +56,7 @@ internal class LeftoverNoteTests {
         loh.derivation!!.getActionList(map(ss)) shouldHaveSize 1
     }
 
-    fun map(ss: SolverSudoku) : IntermediateSudoku<Cell> {
+    fun map(ss: SolverSudoku) : AbstractSudokuWithCells<Cell> {
         return Sudoku(0, 0, ss.sudokuType, Complexity.easy, de.sudoq.model.sudoku.map(ss.cells))
     }
 }
