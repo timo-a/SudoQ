@@ -197,7 +197,8 @@ class ActionTree : ObservableModelImpl<ActionTreeElement>(), Iterable<ActionTree
         root = ActionTreeElement(idCounter++, MockAction(), null)
     }
 
-    class MockAction : Action(0, Cell(-1, 1)) {
+    class MockAction : Action(0, Cell(false, 1, -1, 1)) {
+        //Parent is a dummy Action with a dummy Cell todo explore introducing a dedicated ActionTreeRoot class as part of a sealed interface for `parent` thus eliminating the need for this mock action
 
         override val cellId = cell.id
         override val xmlAttributeName: String = XML_ATTRIBUTE_NAME
