@@ -25,7 +25,7 @@ class GameStateHandlerTests {
 		assertFalse(stateHandler.canRedo());
 		stateHandler.redo();
 		ActionFactory af = new SolveActionFactory();
-		Cell cell = new Cell(-1, 9);
+		Cell cell = new Cell(true, 1, -1, 9);
 
 		stateHandler.addAndExecute(af.createAction(5, cell));
         assertEquals(5, cell.getCurrentValue());
@@ -44,9 +44,9 @@ class GameStateHandlerTests {
     void undoRedo() {
 		GameStateHandler stateHandler = new GameStateHandler();
 		ActionFactory af = new SolveActionFactory();
-		Cell cell1 = new Cell(-1, 9);
-		Cell cell2 = new Cell(-1, 9);
-		Cell cell3 = new Cell(-1, 9);
+		Cell cell1 = new Cell(true, 1, -1, 9);
+		Cell cell2 = new Cell(true, 1, -1, 9);
+		Cell cell3 = new Cell(true, 1, -1, 9);
 
 		int value1 = cell1.getCurrentValue();
 		int value2 = cell2.getCurrentValue();
@@ -82,7 +82,7 @@ class GameStateHandlerTests {
 		 * first 2 beheave as expected, 3rd does nothing and 4 crashes */
 		GameStateHandler stateHandler = new GameStateHandler();
 		ActionFactory af = new SolveActionFactory();
-		Cell cell1 = new Cell(-1, 9);
+		Cell cell1 = new Cell(true, 1, -1, 9);
 
 		stateHandler.addAndExecute(af.createAction(3, cell1));
 		assertEquals(3, cell1.getCurrentValue());
@@ -103,7 +103,7 @@ class GameStateHandlerTests {
     void goTo() {
 		GameStateHandler stateHandler = new GameStateHandler();
 		ActionFactory af = new SolveActionFactory();
-		Cell cell = new Cell(-1, 9);
+		Cell cell = new Cell(true, 1, -1, 9);
 
 		//add 5, undo test if undo successful
 		int value = cell.getCurrentValue();
@@ -140,10 +140,10 @@ class GameStateHandlerTests {
     void emptyUndoStack() {
 		GameStateHandler stateHandler = new GameStateHandler();
 		ActionFactory af = new SolveActionFactory();
-		Cell f_1 = new Cell(-1, 9);
-		Cell f_2 = new Cell(-2, 9);
-		Cell f_3 = new Cell(-3, 9);
-		Cell f_4 = new Cell(-4, 9);
+		Cell f_1 = new Cell(true, 1, -1, 9);
+		Cell f_2 = new Cell(true, 1, -2, 9);
+		Cell f_3 = new Cell(true, 1, -3, 9);
+		Cell f_4 = new Cell(true, 1, -4, 9);
 
 		stateHandler.addAndExecute(af.createAction(1, f_1));
 		ActionTreeElement b1 = stateHandler.getCurrentState();
@@ -178,7 +178,7 @@ class GameStateHandlerTests {
     void stateMarking() {
 		GameStateHandler stateHandler = new GameStateHandler();
 		ActionFactory af = new SolveActionFactory();
-		Cell cell = new Cell(-1, 9);
+		Cell cell = new Cell(true, 1, -1, 9);
 
 		assertFalse(stateHandler.isMarked(stateHandler.getCurrentState()));
 		stateHandler.markCurrentState();
@@ -197,10 +197,10 @@ class GameStateHandlerTests {
 		GameStateHandler stateHandler = new GameStateHandler();
 		ActionFactory af = new SolveActionFactory();
 		// Vier Felder
-		Cell cell1 = new Cell(-1, 9);
-		Cell cell2 = new Cell(-1, 9);
-		Cell cell3 = new Cell(-1, 9);
-		Cell cell4 = new Cell(-1, 9);
+		Cell cell1 = new Cell(true, 1, -1, 9);
+		Cell cell2 = new Cell(true, 1, -1, 9);
+		Cell cell3 = new Cell(true, 1, -1, 9);
+		Cell cell4 = new Cell(true, 1, -1, 9);
 
 		// Vier Werte
 		int value1 = 2;
@@ -240,7 +240,7 @@ class GameStateHandlerTests {
     void gotoDownwards() {
 		GameStateHandler stateHandler = new GameStateHandler();
 		ActionFactory af = new SolveActionFactory();
-		Cell cell = new Cell(-1, 9);
+		Cell cell = new Cell(true, 1, -1, 9);
 
 		stateHandler.addAndExecute(af.createAction(1, cell));
 		stateHandler.addAndExecute(af.createAction(2, cell));
@@ -256,7 +256,7 @@ class GameStateHandlerTests {
     void locking() {
 		final GameStateHandler stateHandler = new GameStateHandler();
 		final ActionFactory af = new SolveActionFactory();
-		final Cell f = new Cell(-1, 9);
+		final Cell f = new Cell(true, 1, -1, 9);
 
 		f.registerListener(new ModelChangeListener<Cell>() {
 

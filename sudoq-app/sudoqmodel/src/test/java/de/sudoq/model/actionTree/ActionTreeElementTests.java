@@ -14,7 +14,7 @@ class ActionTreeElementTests {
 
     @Test
     void construction() {
-		Action action = new SolveAction(1, new Cell(-1, 1));
+		Action action = new SolveAction(1, new Cell(true, 1, -1, 1));
 
 		ActionTreeElement ate1 = new ActionTreeElement(1, action, null);
 		ActionTreeElement ate2 = new ActionTreeElement(2, action, ate1);
@@ -31,7 +31,7 @@ class ActionTreeElementTests {
 
     @Test
     void addNullChild() {
-		Action action = new SolveAction(1, new Cell(-1, 1));
+		Action action = new SolveAction(1, new Cell(true, 1, -1, 1));
 
 		ActionTreeElement ate1 = new ActionTreeElement(1, action, null);
 		ActionTreeElement ate2 = new ActionTreeElement(2, action, ate1);
@@ -46,7 +46,7 @@ class ActionTreeElementTests {
 
     @Test
     void equals() {
-		Action action = new SolveAction(1, new Cell(-1, 1));
+		Action action = new SolveAction(1, new Cell(true, 1, -1, 1));
 		ActionTreeElement ate = new ActionTreeElement(1, action, null);
 		ActionTreeElement ate1 = new ActionTreeElement(2, action, null);
         assertNotEquals(new Object(), ate);
@@ -55,14 +55,14 @@ class ActionTreeElementTests {
         assertEquals(ate, ate1);
 		ate1.mark();
         assertNotEquals(ate, ate1);
-		ate1 = new ActionTreeElement(1, new SolveAction(1, new Cell(0, 1)), null);
+		ate1 = new ActionTreeElement(1, new SolveAction(1, new Cell(true, 1, 0, 1)), null);
         assertNotEquals(ate, ate1);
 
 	}
 
     @Test
     void isSplitUp() {
-		Action action = new SolveAction(1, new Cell(-1, 1));
+		Action action = new SolveAction(1, new Cell(true, 1, -1, 1));
 
 		ActionTreeElement ate1 = new ActionTreeElement(1, action, null);
 		assertFalse(ate1.isSplitUp());
@@ -88,9 +88,9 @@ class ActionTreeElementTests {
 
     @Test
     void compare() {
-		ActionTreeElement a1 = new ActionTreeElement(1, new SolveAction(1, new Cell(1, 9)), null);
-		ActionTreeElement a2 = new ActionTreeElement(3, new SolveAction(1, new Cell(1, 9)), null);
-		ActionTreeElement a3 = new ActionTreeElement(1, new SolveAction(1, new Cell(1, 9)), null);
+		ActionTreeElement a1 = new ActionTreeElement(1, new SolveAction(1, new Cell(true, 1, 1, 9)), null);
+		ActionTreeElement a2 = new ActionTreeElement(3, new SolveAction(1, new Cell(true, 1, 1, 9)), null);
+		ActionTreeElement a3 = new ActionTreeElement(1, new SolveAction(1, new Cell(true, 1, 1, 9)), null);
         assertEquals(-2, a1.compareTo(a2));
         assertEquals(2, a2.compareTo(a1));
         assertEquals(0, a1.compareTo(a3));
@@ -100,7 +100,7 @@ class ActionTreeElementTests {
 
     @Test
     void mark() {
-		ActionTreeElement a1 = new ActionTreeElement(1, new SolveAction(1, new Cell(1, 9)), null);
+		ActionTreeElement a1 = new ActionTreeElement(1, new SolveAction(1, new Cell(true, 1, 1, 9)), null);
 		assertFalse(a1.isMarked());
 		a1.mark();
 		assertTrue(a1.isMarked());

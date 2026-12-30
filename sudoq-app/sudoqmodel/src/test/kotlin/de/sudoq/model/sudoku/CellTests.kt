@@ -1,7 +1,19 @@
 package de.sudoq.model.sudoku
 
-import org.amshove.kluent.*
-import org.junit.jupiter.api.*
+import org.amshove.kluent.invoking
+import org.amshove.kluent.`should be`
+import org.amshove.kluent.`should be equal to`
+import org.amshove.kluent.`should be false`
+import org.amshove.kluent.`should be true`
+import org.amshove.kluent.`should not be`
+import org.amshove.kluent.`should not be equal to`
+import org.amshove.kluent.`should throw`
+import org.junit.jupiter.api.MethodOrderer
+import org.junit.jupiter.api.Nested
+import org.junit.jupiter.api.Order
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.TestInstance
+import org.junit.jupiter.api.TestMethodOrder
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 
@@ -58,7 +70,7 @@ class CellTests {
     @TestInstance(TestInstance.Lifecycle.PER_CLASS)
     @TestMethodOrder(MethodOrderer.OrderAnnotation::class)
     inner class ToggleNote {
-        var f = Cell(-1, 1)
+        var f = Cell(true, 1, -1, 1)
 
         @Order(1)
         @ParameterizedTest

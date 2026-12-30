@@ -171,7 +171,7 @@ class SudokuTests {
     @Test
     fun cellModification() {
         val s = loadEmptySudoku()
-        val f = Cell(1000, 9)
+        val f = Cell(true, 1, 1000, 9)
         s.setCell(f, Position[4, 4])
         s.getCell(Position[4, 4]).`should be`(f)
         s.getPosition(f.id).`should be equal to`(Position[4, 4])

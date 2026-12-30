@@ -2,8 +2,8 @@ package de.sudoq.model.actionTree
 
 import de.sudoq.model.game.GameStateHandler
 import de.sudoq.model.sudoku.Cell
-import org.amshove.kluent.*
-import org.junit.jupiter.api.Nested
+import org.amshove.kluent.`should be empty`
+import org.amshove.kluent.`should be equal to`
 import org.junit.jupiter.api.Test
 
 class AddElementsTest {
@@ -13,7 +13,7 @@ class AddElementsTest {
         val stateHandler = GameStateHandler()
         //ActionTree at = new ActionTree();
         val factory: ActionFactory = SolveActionFactory()
-        val cell = Cell(1, 9)
+        val cell = Cell(true, 1, 1, 9)
         val root = stateHandler.actionTree.root
         stateHandler.addAndExecute(factory.createAction(1, cell))
         stateHandler.undo()
@@ -35,7 +35,7 @@ class AddElementsTest {
 		 */
         val sh = GameStateHandler()
         val af: ActionFactory = SolveActionFactory()
-        val cell = Cell(1, 9)
+        val cell = Cell(true, 1, 1, 9)
         val root = sh.actionTree.root
         sh.addAndExecute(af.createAction(2, cell))
         sh.addAndExecute(af.createAction(1, cell))

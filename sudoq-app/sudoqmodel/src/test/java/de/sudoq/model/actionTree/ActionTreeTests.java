@@ -26,7 +26,7 @@ public class ActionTreeTests {
     void addingElementsMountOnNull() {
 		ActionTree at = new ActionTree();
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell = new Cell(-1, 1);
+		Cell cell = new Cell(true, 1, -1, 1);
 
 		ActionTreeElement ate = at.getRoot();
 
@@ -37,7 +37,7 @@ public class ActionTreeTests {
     void addingElements() {
 		ActionTree at = new ActionTree();
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell = new Cell(-1, 1);
+		Cell cell = new Cell(true, 1, -1, 1);
 
 		ActionTreeElement ate = at.getRoot();//add(factory.createAction(1, field), null);
         assertEquals(1, ate.getId());
@@ -53,7 +53,7 @@ public class ActionTreeTests {
 
 		ActionTree at = new ActionTree();
 		ActionTree at2 = new ActionTree();
-		at2.add(new SolveActionFactory().createAction(5, new Cell(-1, 1)), at2.getRoot());
+		at2.add(new SolveActionFactory().createAction(5, new Cell(true, 1, -1, 1)), at2.getRoot());
         assertNotEquals(at, at2);
         assertEquals(at, at);
 	}
@@ -62,10 +62,10 @@ public class ActionTreeTests {
     void gettingElementsById() {
 		ActionTree at = new ActionTree();
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell = new Cell(-1, 1);
-		Cell cell2 = new Cell(0, 2);
-		Cell cell3 = new Cell(1, 3);
-		Cell cell4 = new Cell(2, 4);
+		Cell cell = new Cell(true, 1, -1, 1);
+		Cell cell2 = new Cell(true, 1, 0, 2);
+		Cell cell3 = new Cell(true, 1, 1, 3);
+		Cell cell4 = new Cell(true, 1, 2, 4);
 
 		ActionTreeElement ate1 = at.getRoot();
 		ActionTreeElement ate2 = at.add(factory.createAction(1, cell2), ate1);
@@ -84,7 +84,7 @@ public class ActionTreeTests {
     void searchForNonexistentId() {
 		ActionTree at = new ActionTree();
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell = new Cell(-1, 1);
+		Cell cell = new Cell(true, 1, -1, 1);
 
 		ActionTreeElement ate1 = at.getRoot();
 		ActionTreeElement ate2 = at.add(factory.createAction(1, cell), ate1);
@@ -100,7 +100,7 @@ public class ActionTreeTests {
 	public void testConsistencyCheck() {
 		ActionTree at = new ActionTree();
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell = new Cell(-1, 1);
+		Cell cell = new Cell(true, 1, -1, 1);
 
 		ActionTreeElement ate1 = at.getRoot();
 		ActionTreeElement ate2 = at.add(factory.createAction(1, cell), ate1);
@@ -117,11 +117,11 @@ public class ActionTreeTests {
     void findPath() {
 		ActionTree at = new ActionTree();
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell0 = new Cell( 4, 0);
-		Cell cell1 = new Cell( 0, 2);
-		Cell cell2 = new Cell( 1, 3);
-		Cell cell3 = new Cell( 2, 4);
-		Cell cell4 = new Cell( 3, 5);
+		Cell cell0 = new Cell(true, 1, 4, 0);
+		Cell cell1 = new Cell(true, 1, 0, 2);
+		Cell cell2 = new Cell(true, 1, 1, 3);
+		Cell cell3 = new Cell(true, 1, 2, 4);
+		Cell cell4 = new Cell(true, 1, 3, 5);
 
 		ActionTreeElement ate1 = at.getRoot();//at.add(factory.createAction(1, field), null);
 		ActionTreeElement ate2 =    at.add(factory.createAction(1, cell0), ate1);
@@ -153,7 +153,7 @@ public class ActionTreeTests {
 		ActionTree at2 = new ActionTree();
 
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell = new Cell(-1, 1);
+		Cell cell = new Cell(true, 1, -1, 1);
 
 		ActionTreeElement ate1 = at1.getRoot();
 		ActionTreeElement ate2 = at1.add(factory.createAction(4, cell), ate1);

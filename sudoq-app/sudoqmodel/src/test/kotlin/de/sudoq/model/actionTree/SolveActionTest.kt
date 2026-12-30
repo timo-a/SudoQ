@@ -1,13 +1,16 @@
 package de.sudoq.model.actionTree
 
 import de.sudoq.model.sudoku.Cell
-import org.amshove.kluent.*
+import org.amshove.kluent.invoking
+import org.amshove.kluent.`should be equal to`
+import org.amshove.kluent.`should not be equal to`
+import org.amshove.kluent.`should throw`
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 
 class SolveActionTest {
     private val factory = SolveActionFactory()
-    val cell = Cell(0, 9)
+    val cell = Cell(true, 1, 0, 9)
     private val solveAction = factory.createAction(5, cell)
 
     @Nested
@@ -82,7 +85,7 @@ class SolveActionTest {
     @Test
     fun `should equal if same values`() {
         SolveAction(1, cell) `should be equal to`
-            SolveAction(1, Cell(0,9))
+            SolveAction(1, Cell(true, 1, 0, 9))
     }
 
     @Test
@@ -93,8 +96,8 @@ class SolveActionTest {
 
     @Test
     fun `should not equal if cells differ`() {
-        val c1 = Cell(0,4)
-        val c2 = Cell(1,4)
+        val c1 = Cell(true, 1, 0, 4)
+        val c2 = Cell(true, 1, 1, 4)
 
         c1 `should not be equal to` c2
 
@@ -103,7 +106,7 @@ class SolveActionTest {
 
     @Test
     fun `should keep cell id`() {
-        val c = Cell(1, 9)
+        val c = Cell(true, 1, 1, 9)
         val a = SolveAction(1, c)
 
         a.cellId `should be equal to` 1

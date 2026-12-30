@@ -4,12 +4,12 @@ import de.sudoq.model.actionTree.Action
 import de.sudoq.model.actionTree.ActionTreeElement
 import de.sudoq.model.actionTree.SolveAction
 import de.sudoq.model.sudoku.Cell
-import org.amshove.kluent.*
+import org.amshove.kluent.`should be equal to`
 import org.junit.jupiter.api.Test
 
 class ActionTreeElementBETests {
 
-    val action: Action = SolveAction(1, Cell(1, 9))
+    val action: Action = SolveAction(1, Cell(true, 1, 1, 9))
 
     @Test
     fun `should leave parent empty when initialized with null`(){
@@ -58,7 +58,7 @@ class ActionTreeElementBETests {
 
     @Test
     fun `should be converted to null for invalid cell`() {
-        val action: Action = SolveAction(1, Cell(-1, 9))
+        val action: Action = SolveAction(1, Cell(true, 1, -1, 9))
         val ate = ActionTreeElement(1, action, null)
         val ateBE = ActionTreeElementMapper.toBE(ate)
         ateBE.toXml() `should be equal to` null

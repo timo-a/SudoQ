@@ -4,11 +4,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import org.junit.jupiter.api.Test;
+
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
-
-import org.junit.jupiter.api.Test;
 
 import de.sudoq.model.sudoku.Cell;
 
@@ -18,7 +18,7 @@ class ActionTreeIteratorTests {
 	void completeness() {
 		ActionTree at = new ActionTree();
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell = new Cell(-1, 1);
+		Cell cell = new Cell(true, 1, -1, 1);
 
 		Action a2 = new SolveAction(1, cell); // -> value 1
 		Action a3 = new SolveAction(0, cell); // -> value 1
@@ -45,7 +45,7 @@ class ActionTreeIteratorTests {
 	void completeness2() {
 		ActionTree at = new ActionTree();
 		ActionFactory factory = new SolveActionFactory();
-		Cell cell = new Cell(-1, 1);
+		Cell cell = new Cell(true, 1, -1, 1);
 
 		Action a2 = factory.createAction(1, cell);//actions are created by factory in relation to current field
 		Action a3 = factory.createAction(3, cell);//creating them as needed makes it hard to see what is what
