@@ -14,19 +14,16 @@ import java.util.BitSet
  * A Cell describes an atomic unit in a sudoku board. It holds information about the current value,
  * editability, notes and the correct solution. It extends OberservableModel so changes in value
  * und notes can be observed.
+ *
+ * @param solution The correct solution for this cell
+ * @param id A unique number identifying the cell in the scope of the sudoku
+ *
  */
-class Cell(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
+class Cell(editable: Boolean, val solution: Int, val id: Int, numberOfValues: Int) :
     ICell, ObservableModelImpl<Cell>(), Cloneable {
 
-    /** A unique number identifying the cell in the scope of the sudoku */
-    val id: Int
-
-    /** The correct solution for this cell */
-    val solution: Int
-
     /** The current value in this cell */
-    // package scope to increase performance and bypass the notifications
-    var currentVal: Int
+    private var currentVal: Int
 
     /** The editability of this cell; false for prefilled cell */
     val isEditable: Boolean
@@ -46,8 +43,7 @@ class Cell(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
          * Sets the current value of the cell to the specified and notifies listeners.
          * If the cell is not editable, the parameter will be ignored and nothing will change.
          *
-         * @param value
-         * The new value for this cell
+         * @param value The new value for this cell
          * @throws IllegalArgumentException
          * if `value < 0`
          */
@@ -62,8 +58,7 @@ class Cell(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
      *
      * @param value The new value for this cell
      * @param notify if true listeners will be notified of change
-     * @throws IllegalArgumentException
-     * if `value < 0`
+     * @throws IllegalArgumentException if `value < 0`
      */
     fun setCurrentValue(value: Int, notify: Boolean) { //Todo refactor flag into name
         setCurrentValueP(value, notify)
@@ -71,7 +66,7 @@ class Cell(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
 
     private fun setCurrentValueP(value: Int, notify: Boolean) {
         if (isEditable) {
-            require(value >= 0 || value == EMPTYVAL) {
+            require(value >= 0 || value == EMPTYVAL) {//todo do not allow EMPTYVAL, enforce clearCurrentValue for that
                 ("value must not be negative (except is $EMPTYVAL for empty) but is $value")
             }
             require(value <= maxValue) {
@@ -207,12 +202,11 @@ class Cell(editable: Boolean, solution: Int, id: Int, numberOfValues: Int) :
     }
 
     init {
+        //todo solution should not be allowed to be EMPTYVAL
         require(!(solution < 0 && solution != EMPTYVAL)) { "Solution has to be positive." }
         noticeFlags = BitSet()
         maxValue = numberOfValues - 1
-        this.id = id
         isEditable = editable
-        this.solution = solution
         currentVal = if (editable) EMPTYVAL else solution
     }
 }

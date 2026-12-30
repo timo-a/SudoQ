@@ -346,7 +346,7 @@ class UserInteractionMediator(
             currentCell.setCurrentValue(i, false)
             val possible = relevantConstraints.all { c -> c.isSaturated(s) }
             if (possible) restrictedSet.add(i)
-            currentCell.setCurrentValue(Cell.EMPTYVAL, false) // unneccessary
+            currentCell.clearCurrentValue() // unnecessary
         }
         currentCell.setCurrentValue(save, false)
 
