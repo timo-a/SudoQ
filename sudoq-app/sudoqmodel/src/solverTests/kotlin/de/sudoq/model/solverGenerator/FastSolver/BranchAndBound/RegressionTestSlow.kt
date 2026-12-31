@@ -6,9 +6,8 @@ import de.sudoq.model.solverGenerator.FastSolver.FastAmbiguityChecker
 import de.sudoq.model.solverGenerator.FastSolver.FastSolver
 import de.sudoq.model.solverGenerator.FastSolver.FastSolverFactory
 import de.sudoq.model.solverGenerator.solver.Solver
-import de.sudoq.model.solverGenerator.utils.PrettyStandard16x16Repo
-import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
+import de.sudoq.model.testutils.sudokuloading.api.SudokuLoadingService
 import org.amshove.kluent.`should be true`
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Timeout
@@ -17,20 +16,20 @@ import java.util.concurrent.TimeUnit
 
 class RegressionTestSlow {
 
+    private val sudokuLoadingService = SudokuLoadingService()
+
     @Test
     @Timeout(value = 6, unit = TimeUnit.MINUTES)
     fun test1() {
-
-        val repo = PrettyStandard16x16Repo()
-        val s: Sudoku = repo.read(
-            Path.of("sudokus", "standard16x16", "slow.pretty"),
-            Complexity.arbitrary)
+        val s = sudokuLoadingService.readSudoku(
+            Path.of("sudokus/standard16x16/16_slow_1.pretty"),
+            Complexity.arbitrary
+        )
 
         println(" ambiguitychecker " + isAmbiguous(s))
         println("fambiguitychecker " + FastAmbiguityChecker.isAmbiguous2(s))
         println("fambiguitychecker " + FastAmbiguityChecker.isAmbiguous(s))
 
-        //System.exit(9);
         val fs = FastSolverFactory.getSolver(s)
         val fast = fs.isAmbiguous
         println("fast ambiguous $fast")
@@ -40,13 +39,6 @@ class RegressionTestSlow {
         val dlxsolver: FastSolver = DLXSolver(s)
         val dlx1 = dlxsolver.isAmbiguous
 
-        /*for (int[][] board : ((DLXSolver) dlxsolver).getBothSolutionsForDebugPurposes())
-                for (int[] row : board){
-                    for (int e : row)
-                        System.out.print(String.format("%1$3s", e));
-
-                    System.out.println();
-                }*/
         println("dlx ambiguous $dlx1")
         val solverResult = Solver(s).solveAll(true, true, false)
         println("solver.solveall  $solverResult")
@@ -58,11 +50,10 @@ class RegressionTestSlow {
     @Test
     @Timeout(value = 6, unit = TimeUnit.MINUTES)
     fun test2_backtrack() {
-
-        val repo = PrettyStandard16x16Repo()
-        val sudoku: Sudoku = repo.read(
-            Path.of("sudokus", "standard16x16", "slow1.pretty"),
-            Complexity.arbitrary)
+        val sudoku = sudokuLoadingService.readSudoku(
+            Path.of("sudokus/standard16x16/16_slow_2.pretty"),
+            Complexity.arbitrary
+        )
 
         val solver = Solver(sudoku)
         solver.solveAll(false, false, false)
@@ -75,11 +66,10 @@ class RegressionTestSlow {
     @Test
     @Timeout(value = 6, unit = TimeUnit.MINUTES)
     fun test2_fastbacktrack() {
-
-        val repo = PrettyStandard16x16Repo()
-        val sudoku: Sudoku = repo.read(
-            Path.of("sudokus", "standard16x16", "slow1.pretty"),
-            Complexity.arbitrary)
+        val sudoku = sudokuLoadingService.readSudoku(
+            Path.of("sudokus/standard16x16/16_slow_2.pretty"),
+            Complexity.arbitrary
+        )
 
         val solver = FastBranchAndBound(sudoku)
         solver.solveAll2()
@@ -90,10 +80,10 @@ class RegressionTestSlow {
      */
     @Test
     fun test2_dlx() {
-        val repo = PrettyStandard16x16Repo()
-        val sudoku: Sudoku = repo.read(
-            Path.of("sudokus", "standard16x16", "slow1.pretty"),
-            Complexity.arbitrary)
+        val sudoku = sudokuLoadingService.readSudoku(
+            Path.of("sudokus/standard16x16/16_slow_2.pretty"),
+            Complexity.arbitrary
+        )
         val solver: FastSolver = DLXSolver(sudoku)
         solver.isAmbiguous.`should be true`()
     }
