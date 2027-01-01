@@ -41,7 +41,8 @@ class CellWithOptionalSolution(editable: Boolean, solution: Int, id: Int, number
      * @param id id of this cell
      * @param numberOfValues the number of values this cell can take (e.g. 9 for regular sudoku)
      */
-    constructor(id: Int, numberOfValues: Int) : this(true, EMPTYVAL//todo emptyval as solution is weird, bug?
+    @Deprecated("Use the other constructor instead")
+    constructor(id: Int, numberOfValues: Int) : this(true, EMPTYVAL//todo emptyval as solution is weird, should be UNKNOWN, or nullable?
         , id, numberOfValues)
 
     /** Wrapper around the internal `currentVal` so we can have two setters setValue
