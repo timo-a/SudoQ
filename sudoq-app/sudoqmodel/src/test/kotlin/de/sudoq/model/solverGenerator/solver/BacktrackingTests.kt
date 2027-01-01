@@ -2,9 +2,7 @@ package de.sudoq.model.solverGenerator.solver
 
 import de.sudoq.model.solverGenerator.solver.helper.Backtracking
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
-import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
 import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import de.sudoq.model.testutils.sudokuloading.api.SudokuTypeRepo4Tests
 import de.sudoq.model.testutils.sudokuloading.impl.PrettySudokuRepo
@@ -36,8 +34,9 @@ internal class BacktrackingTests {
 
     @Test
     fun iInitialisationWithInvalidComplexity() {
+        val sudoku = emptySudoku9x9()
         invoking {
-            Backtracking(SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy)), -2)
+            Backtracking(sudoku, -2)
         } `should throw` IllegalArgumentException::class
     }
 

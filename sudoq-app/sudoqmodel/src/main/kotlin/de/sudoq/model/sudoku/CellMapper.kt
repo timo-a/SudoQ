@@ -5,6 +5,7 @@ fun map(cell: CellWithOptionalSolution): Cell {
 }
 
 fun CellWithOptionalSolution.toCell(): Cell {
+    require(this.solution >= 0) { "CellWithOptionalSolition can only be transformed if a solution is known!" }
     return Cell(this.isEditable, this.solution, this.id, this.numberOfValues)
         //copy notes
         .also { (0 until this.numberOfValues)

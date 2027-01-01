@@ -10,9 +10,7 @@ import de.sudoq.model.solverGenerator.solver.helper.SolveHelper
 import de.sudoq.model.solverGenerator.solver.helper.SubsetHelper
 import de.sudoq.model.solverGenerator.solver.helper.XWingHelper
 import de.sudoq.model.sudoku.Position
-import de.sudoq.model.sudoku.Sudoku
 import de.sudoq.model.sudoku.complexity.Complexity
-import de.sudoq.model.sudoku.sudokuTypes.TypeBuilder
 import de.sudoq.model.testutils.sudokuloading.api.SolverSudokuLoadingService
 import org.amshove.kluent.invoking
 import org.amshove.kluent.`should be`
@@ -26,6 +24,11 @@ import java.util.BitSet
 internal class HelperTests {
 
     private val sudokuLoadingService = SolverSudokuLoadingService()
+
+    private fun emptySudoku9x9(): SolverSudoku = sudokuLoadingService.readSolverSudoku(
+        Paths.get("persistence/solversudoku/9_empty_1.pretty"),
+        Complexity.easy
+    )
 
     @Test
     fun xWing() {
@@ -106,10 +109,8 @@ internal class HelperTests {
 
     @Test
     fun nakedInvalidCandidateLists() {
-        val sudoku = SolverSudokuLoadingService().readSolverSudoku(
-            Paths.get("persistence/solversudoku/9_empty_1.pretty"),
-            Complexity.easy
-        )
+        val sudoku = emptySudoku9x9()
+
         for (p in sudoku.positions) {
             sudoku.getCurrentCandidates(p).clear()
         }
@@ -131,17 +132,16 @@ internal class HelperTests {
 
     @Test
     fun illegalArgumentLevelTooLow() {
-        invoking { NakedHelper(SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy)), 0, 20)
+        val sudoku = emptySudoku9x9()
+        invoking { NakedHelper(sudoku, 0, 20)
         } `should throw` IllegalArgumentException::class
     }
 
     @Test
     fun illegalArgumentComplexityTooLow() {
-        invoking { NakedHelper(SolverSudoku(Sudoku(TypeBuilder.get99(), Complexity.easy)), 1, -1)
+        val sudoku = emptySudoku9x9()
+        invoking { NakedHelper(sudoku, 1, -1)
         } `should throw` IllegalArgumentException::class
     }
 
-    private fun setVal(s: Sudoku, x: Int, y: Int, `val`: Int) {
-        s.getCell(Position[x - 1, y - 1]).currentValue = `val` - 1
-    }
 }
