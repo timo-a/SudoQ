@@ -37,12 +37,6 @@ open class Sudoku private constructor(
         private set
 
     /**
-     * Creates an empty sudoku without cells, should not be used
-     */
-    @Deprecated("use a builder instead")
-    constructor(type: SudokuType, complexity: Complexity) : this(type, PositionMap.Builder<Int>(type.size).build(), setOf(), complexity)
-
-    /**
      * All Cells are set as editable.
      *
      * @param type Type of the Sudoku
