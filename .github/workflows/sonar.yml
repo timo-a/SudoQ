@@ -32,6 +32,7 @@ jobs:
           cd sudoq-app
           ./gradlew sudoqapp:testDebugUnitTest sudoqapp:createDebugUnitTestCoverageReport sudoqapp:lintDebug
       - name: Upload App Test Results
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: app-build-dir
@@ -61,6 +62,7 @@ jobs:
           cd sudoq-app
           ./gradlew sudoqmodel:test
       - name: Upload Model Test Results
+        if: always()
         uses: actions/upload-artifact@v7
         with:
           name: model-build-dir
